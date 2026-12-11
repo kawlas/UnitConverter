@@ -1,11 +1,24 @@
-# Test baseline (item #32/#1)
+# Verification ledger (item #40)
 
-Counts measured on `main` at `fa35ade` (2026-12-11):
+Measured on 2026-12-11 at checkout `3036fabc473cddd1756d789af5d748df2630e2ad`
+(`kawlas/sprint3-ci-correctness`). The counts below were re-run from this checkout;
+the worktree contained this task's local changes.
 
-- Unit tests (vitest): **208 tests in 18 files** — `npm test`
-- E2E tests (playwright): **119 tests in 25 files** — `npx playwright test --list`
+- Unit tests (Vitest): **208 passed in 18 files** — `npm test`
+- E2E tests (Playwright): **119 tests in 25 files** — `npx playwright test --list`
 
-CI fails if either count drops below baseline. Raise the baseline in the
-same PR that adds tests; never lower it without an owner-approved removal.
-Reported counts in reviews/docs must be taken from the exact SHA being
-reviewed (`--list` output), not copied from older reports.
+The CI workflow runs for pull requests, pushes to `main`, and `workflow_dispatch`.
+Playwright uses one retry in CI and none locally (`retries: process.env.CI ? 1 : 0`).
+The conversion correctness evaluation is gated in CI by `npm run eval:conversions`;
+its per-case results and source-specific tolerances are recorded in
+[`evidence/conversion-correctness.json`](evidence/conversion-correctness.json).
+
+Reproduce the recorded counts from the repository root with the exact commands above.
+The CI unit count guard requires at least 208 listed tests; the CI E2E count
+guard requires at least 119 listed tests. If tests are removed, review and update
+this ledger and guard together. Counts in later reviews must come from the exact
+checkout being reviewed, not copied from this record.
+
+Additional local verification on this checkout: `npm run eval:conversions` — 9/9
+cases passed; `npm run lint` — passed; `npm run build` — passed; `npm run test:e2e`
+— 119/119 passed. These checks were run before committing the task changes.

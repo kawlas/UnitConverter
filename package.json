@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:critical": "npm test && npm run lint && npm run build",
+    "eval:conversions": "node scripts/conversion-correctness-eval.mjs",
     "check:bundle": "node scripts/check-bundle-budget.mjs",
     "verify:deployment": "node scripts/verify-deployment.mjs",
     "preview": "vite preview"

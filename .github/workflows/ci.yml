@@ -34,6 +34,15 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      - name: Evaluate conversion correctness
+        run: npm run eval:conversions
+
+      - name: Check unit test baseline counts
+        run: |
+          total=$(npx vitest list 2>/dev/null | wc -l)
+          echo "Unit tests listed: $total (baseline 208)"
+          test -n "$total" && test "$total" -ge 208
+
       - name: Check test baseline counts
         run: |
           total=$(npx playwright test --list 2>/dev/null | sed -n 's/Total: \([0-9]*\) tests.*/\1/p')
