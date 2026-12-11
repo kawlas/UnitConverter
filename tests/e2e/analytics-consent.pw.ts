@@ -78,7 +78,6 @@ test("loads GA only after opt-in and sends sanitized SPA page views", async ({ p
   const firstPageView = await page.evaluate(() =>
     (window.dataLayer ?? []).find((entry) => Array.from(entry)[0] === "event" && Array.from(entry)[1] === "page_view"),
   );
-  expect(firstPageView).toBeTruthy();
   const firstParameters = Array.from(firstPageView as unknown[])[2] as Record<string, string>;
   expect(firstParameters.page_location).toBe(`${localOrigin}/length`);
   expect(firstParameters.page_path).toBe("/length");

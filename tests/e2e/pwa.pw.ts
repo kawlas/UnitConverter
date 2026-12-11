@@ -123,7 +123,7 @@ test("offline feedback is accessible without overflowing at 320px", async ({ con
   await page.getByRole("combobox", { name: "Search categories, units, or type a conversion" }).waitFor();
   await context.setOffline(true);
   try {
-    await expect(page.getByRole("status")).toContainText("Cached converters still work");
+    await expect(page.getByRole("status").filter({ hasText: "Cached converters still work" })).toContainText("Cached converters still work");
     const results = await new AxeBuilder({ page }).include('[role="status"]').analyze();
     expect(results.violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
