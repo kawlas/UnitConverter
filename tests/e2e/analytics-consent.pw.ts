@@ -66,10 +66,12 @@ test("loads GA only after opt-in and sends sanitized SPA page views", async ({ p
   await expect.poll(() => analyticsRequests.length).toBe(1);
   expect(analyticsRequests[0]).toContain("G-DW273J3JPK");
 
+  await expect.poll(() => page.evaluate(() =>
+    (window.dataLayer ?? []).find((entry) => Array.from(entry)[0] === "event" && Array.from(entry)[1] === "page_view"),
+  )).toBeTruthy();
   const firstPageView = await page.evaluate(() =>
     (window.dataLayer ?? []).find((entry) => Array.from(entry)[0] === "event" && Array.from(entry)[1] === "page_view"),
   );
-  expect(firstPageView).toBeTruthy();
   const firstParameters = Array.from(firstPageView as unknown[])[2] as Record<string, string>;
   expect(firstParameters.page_location).toBe("http://127.0.0.1:4173/length");
   expect(firstParameters.page_path).toBe("/length");
@@ -99,6 +101,11 @@ test("loads GA only after opt-in and sends sanitized SPA page views", async ({ p
 
   await page.getByRole("link", { name: /Weight conversions/i }).click();
   await expect(page).toHaveURL(/\/weight$/);
+  await expect.poll(() => page.evaluate(() =>
+    (window.dataLayer ?? [])
+      .filter((entry) => Array.from(entry)[0] === "event" && Array.from(entry)[1] === "page_view")
+      .map((entry) => Array.from(entry)[2]),
+  ).then((pageViews) => pageViews[pageViews.length - 1]?.page_path)).toBe("/weight");
   const pageViews = await page.evaluate(() =>
     (window.dataLayer ?? [])
       .filter((entry) => Array.from(entry)[0] === "event" && Array.from(entry)[1] === "page_view")
@@ -141,6 +148,11 @@ test("search funnel reports only the selected tool category", async ({ page, con
   });
   await search.fill("10 kg to g");
   await page.getByRole("button", { name: "Copy instant answer" }).click();
+  await expect.poll(() => page.evaluate(() =>
+    (window.dataLayer ?? [])
+      .map((entry) => Array.from(entry))
+      .find((entry) => entry[0] === "event" && entry[1] === "result_copied"),
+  )).toBeTruthy();
   const copyEvent = await page.evaluate(() =>
     (window.dataLayer ?? [])
       .map((entry) => Array.from(entry))

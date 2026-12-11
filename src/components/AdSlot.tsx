@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { adConfig } from "@/lib/ads";
+import { adConfig, ADSENSE_PLACEHOLDERS_ENABLED } from "@/lib/ads";
 
 interface AdSlotProps {
   readonly placement: "converter-after-answer" | "home-after-categories";
@@ -24,7 +24,10 @@ export default function AdSlot({ placement }: AdSlotProps) {
   }, [placement]);
 
   if (!adConfig.enabled || !adConfig.clientId || !adConfig.slotId) {
-    return null;
+    if (!ADSENSE_PLACEHOLDERS_ENABLED) return null;
+    return (
+      <aside aria-label="Advertisement" data-ad-placement={placement} className="my-8 flex min-h-[120px] w-full items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 text-center sm:min-h-[180px]" />
+    );
   }
 
   return (

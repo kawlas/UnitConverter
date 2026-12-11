@@ -87,12 +87,12 @@ test("ambiguous or incompatible units get local, actionable feedback", async ({ 
   const search = page.getByRole("combobox", { name: searchName });
 
   await search.fill("1 KB to B");
-  await expect(page.getByRole("status")).toContainText(/capitalization.*5 ft to cm/i);
+  await expect(page.getByRole("status").filter({ hasText: /capitalization.*5 ft to cm/i })).toContainText(/capitalization.*5 ft to cm/i);
   await search.press("Enter");
   await expect(page).toHaveURL(/\/$/);
 
   await search.fill("5 m to kg");
-  await expect(page.getByRole("status")).toContainText(/same category/i);
+  await expect(page.getByRole("status").filter({ hasText: /same category/i })).toContainText(/same category/i);
 });
 
 test("smart query results remain accessible at 320px", async ({ page }) => {
