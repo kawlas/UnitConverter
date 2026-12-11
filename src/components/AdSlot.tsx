@@ -13,7 +13,7 @@ export default function AdSlot({ placement }: AdSlotProps) {
 
     const pushAd = () => {
       try {
-        // @ts-ignore - adsbygoogle injected by Google script
+        // @ts-expect-error - adsbygoogle injected by Google script
         window.adsbygoogle?.push({});
       } catch {
         // ignore ad fill failures
@@ -23,20 +23,25 @@ export default function AdSlot({ placement }: AdSlotProps) {
     pushAd();
   }, [placement]);
 
-  if (!adConfig.enabled || !adConfig.clientId || !adConfig.slotId) {
+  const showPlaceholder = adConfig.placeholders && !adConfig.enabled;
+  if (!adConfig.enabled && !showPlaceholder) {
     return null;
   }
 
   return (
     <aside aria-label="Advertisement" data-ad-placement={placement} className="my-8 flex min-h-[120px] w-full items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 text-center sm:min-h-[180px]">
-      <ins
-        className="adsbygoogle block w-full"
-        style={{ display: "block", minHeight: "120px" }}
-        data-ad-client={adConfig.clientId}
-        data-ad-slot={adConfig.slotId}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
+      {adConfig.enabled ? (
+        <ins
+          className="adsbygoogle block w-full"
+          style={{ display: "block", minHeight: "120px" }}
+          data-ad-client={adConfig.clientId}
+          data-ad-slot={adConfig.slotId}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      ) : (
+        <p className="text-xs text-slate-500">Reserved ad space — local placeholder.</p>
+      )}
     </aside>
   );
 }
