@@ -131,7 +131,7 @@ export default function Calculator() {
 
   const handleConvertToConverter = useCallback(() => {
     const val = display;
-    window.location.href = `/converter?value=${encodeURIComponent(val)}`;
+    window.location.href = `/length?value=${encodeURIComponent(val)}`;
   }, [display]);
 
   const handleButtonPress = useCallback((btn: string) => {
