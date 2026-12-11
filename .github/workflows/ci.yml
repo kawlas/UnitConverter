@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -32,6 +33,12 @@ jobs:
 
       - name: Run unit tests
         run: npm test
+
+      - name: Check test baseline counts
+        run: |
+          total=$(npx playwright test --list 2>/dev/null | sed -n 's/Total: \([0-9]*\) tests.*/\1/p')
+          echo "E2E tests listed: $total (baseline 119)"
+          test -n "$total" && test "$total" -ge 119
 
       - name: Run lint
         run: npm run lint
