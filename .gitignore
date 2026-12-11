@@ -37,3 +37,4 @@ blob-report
 
 core
 eslint_report.json
+.netlify/

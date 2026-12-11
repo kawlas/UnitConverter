@@ -52,6 +52,13 @@ describe("central unit catalog conversions", () => {
     expect(convertExact(30, "miles_per_gallon", "miles_per_imperial_gallon", "fuel")).toBeCloseTo(36.028497765, 9);
   });
 
+  it("converts gallons per 100 miles with explicit US and UK gallons", () => {
+    expect(convertExact(1, "us_gallons_per_100_miles", "liters_per_100km", "fuel")).toBeCloseTo(2.35214583, 7);
+    expect(convertExact(1, "imperial_gallons_per_100_miles", "liters_per_100km", "fuel")).toBeCloseTo(2.82480936, 7);
+    expect(convertExact(2.35214583, "liters_per_100km", "us_gallons_per_100_miles", "fuel")).toBeCloseTo(1, 7);
+    expect(convertExact(2.82480936, "liters_per_100km", "imperial_gallons_per_100_miles", "fuel")).toBeCloseTo(1, 7);
+  });
+
   it("prefers exact symbols and uses case-insensitive fallback only when unambiguous", () => {
     expect(convertExact(1, "kB", "B", "digital")).toBe(1000);
     expect(convertExact(1, "kb", "bit", "digital")).toBe(1000);
@@ -98,6 +105,8 @@ describe("central unit catalog conversions", () => {
       expect.objectContaining({ unit: expect.objectContaining({ value: "liters_per_100km" }), value: 7 }),
       expect.objectContaining({ unit: expect.objectContaining({ value: "miles_per_gallon" }), value: expect.closeTo(33.6020832857) }),
       expect.objectContaining({ unit: expect.objectContaining({ value: "miles_per_imperial_gallon" }), value: expect.closeTo(40.354419544) }),
+      expect.objectContaining({ unit: expect.objectContaining({ value: "us_gallons_per_100_miles" }), value: expect.closeTo(2.976005952) }),
+      expect.objectContaining({ unit: expect.objectContaining({ value: "imperial_gallons_per_100_miles" }), value: expect.closeTo(2.47804333) }),
     ]);
     expect(() => convertAllExact(0, "liters_per_100km", "fuel")).toThrowError(/positive value/i);
   });

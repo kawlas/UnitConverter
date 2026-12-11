@@ -9,6 +9,7 @@ const projectFile = (...segments: string[]) =>
 
 const canonicalPaths = [
   "/",
+  "/calculator",
   ...categoryDefinitions.map(({ id }) => `/${id}`),
   ...pairPages.map(pairPagePath),
 ];
@@ -49,6 +50,7 @@ describe("crawler and route contracts", () => {
       "/convert/:categoryId /:categoryId 301!",
     );
     const prerenderedPaths = [
+      "/calculator",
       ...categoryDefinitions.map(({ id }) => `/${id}`),
       ...pairPages.map(pairPagePath),
     ];
@@ -67,7 +69,7 @@ describe("crawler and route contracts", () => {
     expect(notFound).toContain('href="/"');
   });
 
-  it("sets baseline response security headers without a brittle CSP", () => {
+  it("sets baseline response security headers including CSP", () => {
     const netlify = projectFile("netlify.toml");
 
     expect(netlify).toContain('X-Content-Type-Options = "nosniff"');
@@ -76,9 +78,67 @@ describe("crawler and route contracts", () => {
       'Permissions-Policy = "camera=(), microphone=(), geolocation=()"',
     );
     expect(netlify).toContain('X-Frame-Options = "DENY"');
+    expect(netlify).toContain("Content-Security-Policy");
     expect(netlify).toContain("[build.processing.html]");
     expect(netlify).toContain("pretty_urls = false");
-    expect(netlify).not.toContain("Content-Security-Policy");
+  });
+
+  it("allows only the configured analytics and AdSense origins in the CSP", () => {
+    const netlify = projectFile("netlify.toml");
+    const policy = netlify.match(/Content-Security-Policy = "([^"]+)"/)?.[1];
+    expect(policy).toBeDefined();
+
+    const directives = new Map(
+      policy!.split(";").map((directive) => {
+        const [name, ...sources] = directive.trim().split(/\s+/);
+        return [name, sources];
+      }),
+    );
+    const sourcesFor = (name: string) => {
+      const sources = directives.get(name);
+      expect(sources).toBeDefined();
+      return sources!;
+    };
+    const analyticsSource = projectFile("src", "lib", "analytics.ts")
+      .match(/script\.src = `([^`]+)`/)?.[1];
+    const adsSource = projectFile("src", "components", "GoogleAds.tsx")
+      .match(/src=\{`([^`]+)`\}/)?.[1];
+    expect(analyticsSource).toBeDefined();
+    expect(adsSource).toBeDefined();
+
+    expect(sourcesFor("default-src")).toEqual(["'self'"]);
+    expect(sourcesFor("frame-ancestors")).toEqual(["'none'"]);
+    expect(sourcesFor("base-uri")).toEqual(["'self'"]);
+    expect(sourcesFor("form-action")).toEqual(["'self'"]);
+    expect(sourcesFor("script-src")).toEqual(expect.arrayContaining([
+      new URL(analyticsSource!).origin,
+      new URL(adsSource!).origin,
+    ]));
+    expect(sourcesFor("connect-src")).toEqual(expect.arrayContaining([
+      "'self'",
+      "https://www.google-analytics.com",
+      "https://pagead2.googlesyndication.com",
+    ]));
+    expect(sourcesFor("frame-src")).toEqual(expect.arrayContaining([
+      "https://googleads.g.doubleclick.net",
+      "https://tpc.googlesyndication.com",
+    ]));
+    expect(sourcesFor("img-src")).toEqual(expect.arrayContaining([
+      "https://tpc.googlesyndication.com",
+    ]));
+    const externalOrigins = new Set(
+      [...directives.values()].flat().filter((source) => source.startsWith("https://")),
+    );
+    expect(externalOrigins).toEqual(new Set([
+      new URL(analyticsSource!).origin,
+      new URL(adsSource!).origin,
+      "https://www.google-analytics.com",
+      "https://googleads.g.doubleclick.net",
+      "https://tpc.googlesyndication.com",
+    ]));
+    expect(sourcesFor("script-src")).not.toContain("'unsafe-eval'");
+    expect(sourcesFor("script-src")).not.toContain("'unsafe-inline'");
+    expect(policy).not.toMatch(/(?:^|\s)(?:https?:\/\/)?\*(?:\.|(?=\s|;|$))/);
   });
 
   it("defines a standards-compliant installable app manifest", () => {
