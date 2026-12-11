@@ -10,6 +10,7 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:infrastructure": "node scripts/check-infrastructure.mjs",
     "test:critical": "npm test && npm run lint && npm run build",
     "eval:conversions": "node scripts/conversion-correctness-eval.mjs",
     "check:bundle": "node scripts/check-bundle-budget.mjs",
