@@ -1,0 +1,121 @@
+{
+  "command": "npm run eval:conversions",
+  "gitSha": "3036fabc473cddd1756d789af5d748df2630e2ad",
+  "workingTreeDirty": true,
+  "trackedDiffSha256": "6c6841811537301e3cc727c2edb1c698f093fb2bba92bbdc49b09496b1abaac9",
+  "generatedAt": "2026-12-11T18:54:17.868Z",
+  "caseCount": 9,
+  "passCount": 9,
+  "failCount": 0,
+  "result": "pass",
+  "tolerances": {
+    "bipm-si-brochure": 1e-12,
+    "nist-sp811-appendix-b9": 1e-12,
+    "iec-80000-13-2025": 1e-9,
+    "cdc-adult-bmi": 0.05,
+    "king-arthur-ingredient-weight-chart": 1e-12
+  },
+  "cases": [
+    {
+      "id": "bipm-inch-to-metre",
+      "sourceId": "bipm-si-brochure",
+      "categoryId": "length",
+      "operation": "unit",
+      "expected": 0.0254,
+      "actual": 0.0254,
+      "absoluteError": 0,
+      "tolerance": 1e-12,
+      "result": "pass"
+    },
+    {
+      "id": "bipm-celsius-to-fahrenheit",
+      "sourceId": "bipm-si-brochure",
+      "categoryId": "temperature",
+      "operation": "unit",
+      "expected": 32,
+      "actual": 32,
+      "absoluteError": 0,
+      "tolerance": 1e-12,
+      "result": "pass"
+    },
+    {
+      "id": "nist-us-gallon-to-litre",
+      "sourceId": "nist-sp811-appendix-b9",
+      "categoryId": "volume",
+      "operation": "unit",
+      "expected": 3.785411784,
+      "actual": 3.785411784,
+      "absoluteError": 0,
+      "tolerance": 1e-12,
+      "result": "pass"
+    },
+    {
+      "id": "nist-imperial-gallon-to-litre",
+      "sourceId": "nist-sp811-appendix-b9",
+      "categoryId": "volume",
+      "operation": "unit",
+      "expected": 4.54609,
+      "actual": 4.54609,
+      "absoluteError": 0,
+      "tolerance": 1e-12,
+      "result": "pass"
+    },
+    {
+      "id": "iec-kibibyte-to-bits",
+      "sourceId": "iec-80000-13-2025",
+      "categoryId": "digital",
+      "operation": "unit",
+      "expected": 8192,
+      "actual": 8192,
+      "absoluteError": 0,
+      "tolerance": 1e-9,
+      "result": "pass"
+    },
+    {
+      "id": "iec-megabyte-to-bytes",
+      "sourceId": "iec-80000-13-2025",
+      "categoryId": "digital",
+      "operation": "unit",
+      "expected": 1000000,
+      "actual": 1000000,
+      "absoluteError": 0,
+      "tolerance": 1e-9,
+      "result": "pass"
+    },
+    {
+      "id": "cdc-adult-bmi-metric",
+      "sourceId": "cdc-adult-bmi",
+      "categoryId": "bmi",
+      "operation": "bmi",
+      "expected": 24.2,
+      "expectedCategory": "Healthy Weight",
+      "actual": 24.2,
+      "actualCategory": "Healthy Weight",
+      "absoluteError": 0,
+      "tolerance": 0.05,
+      "result": "pass"
+    },
+    {
+      "id": "king-arthur-flour-grams-to-cups",
+      "sourceId": "king-arthur-ingredient-weight-chart",
+      "categoryId": "grams-to-cups",
+      "operation": "cooking",
+      "expected": 1,
+      "actual": 1,
+      "absoluteError": 0,
+      "tolerance": 1e-12,
+      "result": "pass"
+    },
+    {
+      "id": "king-arthur-brown-sugar-cups-to-grams",
+      "sourceId": "king-arthur-ingredient-weight-chart",
+      "categoryId": "grams-to-cups",
+      "operation": "cooking",
+      "expected": 319.5,
+      "actual": 319.5,
+      "absoluteError": 0,
+      "tolerance": 1e-12,
+      "result": "pass"
+    }
+  ]
+}
