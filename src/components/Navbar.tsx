@@ -44,7 +44,7 @@ export default function Navbar() {
             className="group flex min-h-12 shrink-0 items-center gap-2 rounded-lg pr-1 text-slate-950 transition-colors duration-150 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             aria-label="Q Converter home"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-950 text-xs font-bold tracking-tight text-white transition-colors duration-150 group-hover:bg-indigo-600">
+            <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-950 text-xs font-bold tracking-tight text-white transition-colors duration-150 group-hover:bg-indigo-600">
               Q
             </span>
             <span className="text-[15px] font-bold tracking-[-0.02em] sm:text-base">Q Converter</span>
