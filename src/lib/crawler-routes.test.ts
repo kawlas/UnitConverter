@@ -69,7 +69,7 @@ describe("crawler and route contracts", () => {
     expect(notFound).toContain('href="/"');
   });
 
-  it("sets baseline response security headers without a brittle CSP", () => {
+  it("sets baseline response security headers including CSP", () => {
     const netlify = projectFile("netlify.toml");
 
     expect(netlify).toContain('X-Content-Type-Options = "nosniff"');
@@ -78,9 +78,9 @@ describe("crawler and route contracts", () => {
       'Permissions-Policy = "camera=(), microphone=(), geolocation=()"',
     );
     expect(netlify).toContain('X-Frame-Options = "DENY"');
+    expect(netlify).toContain("Content-Security-Policy");
     expect(netlify).toContain("[build.processing.html]");
     expect(netlify).toContain("pretty_urls = false");
-    expect(netlify).not.toContain("Content-Security-Policy");
   });
 
   it("defines a standards-compliant installable app manifest", () => {
