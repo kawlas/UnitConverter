@@ -37,6 +37,9 @@ jobs:
       - name: Evaluate conversion correctness
         run: npm run eval:conversions
 
+      - name: Evaluate metrology oracle (102-case corpus)
+        run: npm run eval:metrology
+
       - name: Check unit test baseline counts
         run: |
           total=$(npx vitest list 2>/dev/null | wc -l)

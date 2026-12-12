@@ -15,7 +15,8 @@
     "eval:conversions": "node scripts/conversion-correctness-eval.mjs",
     "check:bundle": "node scripts/check-bundle-budget.mjs",
     "verify:deployment": "node scripts/verify-deployment.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "eval:metrology": "node scripts/metrology-eval.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

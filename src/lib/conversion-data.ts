@@ -173,7 +173,7 @@ const definitions: CategoryDefinition[] = [
   },
   {
     id: "energy", title: "Energy", converter: "linear",
-    units: [linear("joules", "Joules", "J", 1), linear("kilowatt_hours", "Kilowatt Hours", "kWh", 3_600_000, ["kwh"]), linear("kilojoules", "Kilojoules", "kJ", 1000, ["kj"]), linear("calories", "Calorie (thermochemical)", "cal", 4.184, ["small calorie"]), linear("kilocalories", "Kilocalorie (food Calorie)", "kcal", 4184, ["food calorie", "calorie"]), linear("btu", "BTU (International Table)", "BTU", 1055.05585262, ["btu it"])],
+    units: [linear("joules", "Joules", "J", 1), linear("kilowatt_hours", "Kilowatt Hours", "kWh", 3_600_000, ["kwh"]), linear("kilojoules", "Kilojoules", "kJ", 1000, ["kj"]), linear("megajoules", "Megajoules", "MJ", 1_000_000, ["mj"]), linear("calories", "Calorie (thermochemical)", "cal", 4.184, ["small calorie"]), linear("kilocalories", "Kilocalorie (food Calorie)", "kcal", 4184, ["food calorie", "calorie"]), linear("btu", "BTU (International Table)", "BTU", 1055.05585262, ["btu it"])],
     ...metadata("Energy measures the capacity to perform work.", "value in target = value × source factor / target factor", [{ input: 1, from: "kilowatt_hours", to: "joules" }], factFaq(
       "What is the difference between a calorie and a food Calorie?",
       "One thermochemical calorie equals 4.184 joules. One food Calorie is a kilocalorie: 1,000 thermochemical calories, or 4,184 joules.",
@@ -230,6 +230,7 @@ const definitions: CategoryDefinition[] = [
       linear("us_liquid_pints", "US Liquid Pints", "pt", US_LIQUID_GALLON_LITERS / 8, ["pint", "pints", "us pint", "us pints", "liquid pint", "liquid pints"]),
       linear("us_liquid_quarts", "US Liquid Quarts", "qt", US_LIQUID_GALLON_LITERS / 4, ["quart", "quarts", "us quart", "us quarts", "liquid quart", "liquid quarts"]),
       linear("cubic_meters", "Cubic Meters", "m³", 1000, ["m3"]),
+      linear("cubic_feet", "Cubic Feet", "ft³", 28.316846592, ["ft3", "cubic foot", "cubic feet"]),
     ],
     ...metadata("Convert volume across metric units and explicitly labelled US liquid cups, fluid ounces, tablespoons, teaspoons, pints, quarts and gallons.", "value in target = value × source factor / target factor", [{ input: 1, from: "gallons", to: "liters" }, { input: 1.5, from: "us_cups", to: "milliliters" }], [
       { question: "Which cup, pint and quart variants are used?", answer: "The labels identify US customary liquid measures. Imperial and US dry pints or quarts are different units and are not silently substituted." },
@@ -246,7 +247,7 @@ const definitions: CategoryDefinition[] = [
   },
   {
     id: "pressure", title: "Pressure", converter: "linear",
-    units: [linear("pascals", "Pascals", "Pa", 1, ["pa"]), linear("kilopascals", "Kilopascals", "kPa", 1000, ["kpa"]), linear("bar", "Bar", "bar", 100000), linear("psi", "Pounds per Square Inch", "psi", 6894.757293168), linear("atmospheres", "Atmospheres", "atm", 101325, ["atm"])],
+    units: [linear("pascals", "Pascals", "Pa", 1, ["pa"]), linear("kilopascals", "Kilopascals", "kPa", 1000, ["kpa"]), linear("megapascals", "Megapascals", "MPa", 1_000_000, ["mpa"]), linear("bar", "Bar", "bar", 100000), linear("psi", "Pounds per Square Inch", "psi", 6894.757293168), linear("atmospheres", "Atmospheres", "atm", 101325, ["atm"])],
     ...metadata("Pressure is force distributed over an area.", "value in target = value × source factor / target factor", [{ input: 1, from: "atmospheres", to: "pascals" }], factFaq(
       "How are bar and standard atmosphere defined in pascals?",
       "One bar equals exactly 100,000 pascals. One standard atmosphere equals exactly 101,325 pascals, so the two units are close but not equal.",
