@@ -94,6 +94,7 @@ export const AnalyticsConsentProvider = ({ children }: { children: React.ReactNo
             <button
               type="button"
               onClick={() => choose("declined")}
+              aria-label="Decline — use without analytics"
               className="min-h-11 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:flex-none sm:px-4"
             >
               <span className="sm:hidden">Decline</span>
