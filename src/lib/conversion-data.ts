@@ -63,6 +63,10 @@ const IMPERIAL_GALLON_LITERS = 4.54609;
 const KILOMETERS_PER_MILE = 1.609344;
 const US_MPG_CONSTANT = 100 * US_LIQUID_GALLON_LITERS / KILOMETERS_PER_MILE;
 const IMPERIAL_MPG_CONSTANT = 100 * IMPERIAL_GALLON_LITERS / KILOMETERS_PER_MILE;
+const US_GALLONS_PER_100_MILES_TO_LITERS_PER_100KM =
+  (1 / KILOMETERS_PER_MILE) * US_LIQUID_GALLON_LITERS;
+const IMPERIAL_GALLONS_PER_100_MILES_TO_LITERS_PER_100KM =
+  (1 / KILOMETERS_PER_MILE) * IMPERIAL_GALLON_LITERS;
 const INTERNATIONAL_POUND_KILOGRAMS = 0.45359237;
 
 const metadata = (
@@ -169,7 +173,7 @@ const definitions: CategoryDefinition[] = [
   },
   {
     id: "energy", title: "Energy", converter: "linear",
-    units: [linear("joules", "Joules", "J", 1), linear("kilowatt_hours", "Kilowatt Hours", "kWh", 3_600_000, ["kwh"]), linear("kilojoules", "Kilojoules", "kJ", 1000, ["kj"]), linear("calories", "Calorie (thermochemical)", "cal", 4.184, ["small calorie"]), linear("kilocalories", "Kilocalorie (food Calorie)", "kcal", 4184, ["food calorie", "calorie"]), linear("btu", "BTU (International Table)", "BTU", 1055.05585262, ["btu it"])],
+    units: [linear("joules", "Joules", "J", 1), linear("kilowatt_hours", "Kilowatt Hours", "kWh", 3_600_000, ["kwh"]), linear("kilojoules", "Kilojoules", "kJ", 1000, ["kj"]), linear("megajoules", "Megajoules", "MJ", 1_000_000, ["mj"]), linear("calories", "Calorie (thermochemical)", "cal", 4.184, ["small calorie"]), linear("kilocalories", "Kilocalorie (food Calorie)", "kcal", 4184, ["food calorie", "calorie"]), linear("btu", "BTU (International Table)", "BTU", 1055.05585262, ["btu it"])],
     ...metadata("Energy measures the capacity to perform work.", "value in target = value × source factor / target factor", [{ input: 1, from: "kilowatt_hours", to: "joules" }], factFaq(
       "What is the difference between a calorie and a food Calorie?",
       "One thermochemical calorie equals 4.184 joules. One food Calorie is a kilocalorie: 1,000 thermochemical calories, or 4,184 joules.",
@@ -226,6 +230,7 @@ const definitions: CategoryDefinition[] = [
       linear("us_liquid_pints", "US Liquid Pints", "pt", US_LIQUID_GALLON_LITERS / 8, ["pint", "pints", "us pint", "us pints", "liquid pint", "liquid pints"]),
       linear("us_liquid_quarts", "US Liquid Quarts", "qt", US_LIQUID_GALLON_LITERS / 4, ["quart", "quarts", "us quart", "us quarts", "liquid quart", "liquid quarts"]),
       linear("cubic_meters", "Cubic Meters", "m³", 1000, ["m3"]),
+      linear("cubic_feet", "Cubic Feet", "ft³", 28.316846592, ["ft3", "cubic foot", "cubic feet"]),
     ],
     ...metadata("Convert volume across metric units and explicitly labelled US liquid cups, fluid ounces, tablespoons, teaspoons, pints, quarts and gallons.", "value in target = value × source factor / target factor", [{ input: 1, from: "gallons", to: "liters" }, { input: 1.5, from: "us_cups", to: "milliliters" }], [
       { question: "Which cup, pint and quart variants are used?", answer: "The labels identify US customary liquid measures. Imperial and US dry pints or quarts are different units and are not silently substituted." },
@@ -242,7 +247,7 @@ const definitions: CategoryDefinition[] = [
   },
   {
     id: "pressure", title: "Pressure", converter: "linear",
-    units: [linear("pascals", "Pascals", "Pa", 1, ["pa"]), linear("kilopascals", "Kilopascals", "kPa", 1000, ["kpa"]), linear("bar", "Bar", "bar", 100000), linear("psi", "Pounds per Square Inch", "psi", 6894.757293168), linear("atmospheres", "Atmospheres", "atm", 101325, ["atm"])],
+    units: [linear("pascals", "Pascals", "Pa", 1, ["pa"]), linear("kilopascals", "Kilopascals", "kPa", 1000, ["kpa"]), linear("megapascals", "Megapascals", "MPa", 1_000_000, ["mpa"]), linear("bar", "Bar", "bar", 100000), linear("psi", "Pounds per Square Inch", "psi", 6894.757293168), linear("atmospheres", "Atmospheres", "atm", 101325, ["atm"])],
     ...metadata("Pressure is force distributed over an area.", "value in target = value × source factor / target factor", [{ input: 1, from: "atmospheres", to: "pascals" }], factFaq(
       "How are bar and standard atmosphere defined in pascals?",
       "One bar equals exactly 100,000 pascals. One standard atmosphere equals exactly 101,325 pascals, so the two units are close but not equal.",
@@ -274,20 +279,34 @@ const definitions: CategoryDefinition[] = [
   },
   {
     id: "fuel", title: "Fuel Economy", converter: "custom",
-    units: [linear("liters_per_100km", "Liters per 100 km", "L/100 km", 1, ["l/100km", "l/100 km", "litry na 100 km", "litrów na 100 km"]), linear("miles_per_gallon", "Miles per Gallon (US)", "mpg", 1, ["mpg us", "us mpg", "mile na galon us", "mil na galon us"]), linear("miles_per_imperial_gallon", "Miles per Imperial Gallon (UK)", "mpg (UK)", 1, ["mpg uk", "uk mpg", "imperial mpg", "miles per imperial gallon"])],
+    units: [linear("liters_per_100km", "Liters per 100 km", "L/100 km", 1, ["l/100km", "l/100 km", "litry na 100 km", "litrów na 100 km"]), linear("miles_per_gallon", "Miles per Gallon (US)", "mpg", 1, ["mpg us", "us mpg", "mile na galon us", "mil na galon us"]), linear("miles_per_imperial_gallon", "Miles per Imperial Gallon (UK)", "mpg (UK)", 1, ["mpg uk", "uk mpg", "imperial mpg", "miles per imperial gallon"]), linear("us_gallons_per_100_miles", "US Gallons per 100 Miles", "US gal/100 mi", 1, ["us gal per 100 miles", "us gal/100mi", "gallons per 100 miles us", "gali na 100 mil us", "gali/100 mil us"]), linear("imperial_gallons_per_100_miles", "Imperial Gallons per 100 Miles", "Imp gal/100 mi", 1, ["imperial gal per 100 miles", "imp gal/100mi", "uk gal per 100 miles", "gali na 100 mil uk", "gali/100 mil uk"])],
     convert: (value, from, to) => {
       if (from === to) return value;
       const litersPer100Km = from === "liters_per_100km"
         ? value
-        : (from === "miles_per_gallon" ? US_MPG_CONSTANT : IMPERIAL_MPG_CONSTANT) / value;
+        : from === "miles_per_gallon"
+          ? US_MPG_CONSTANT / value
+          : from === "miles_per_imperial_gallon"
+            ? IMPERIAL_MPG_CONSTANT / value
+            : from === "us_gallons_per_100_miles"
+              ? value * US_GALLONS_PER_100_MILES_TO_LITERS_PER_100KM
+              : value * IMPERIAL_GALLONS_PER_100_MILES_TO_LITERS_PER_100KM;
       if (to === "liters_per_100km") return litersPer100Km;
+      if (to === "us_gallons_per_100_miles") return litersPer100Km / US_GALLONS_PER_100_MILES_TO_LITERS_PER_100KM;
+      if (to === "imperial_gallons_per_100_miles") return litersPer100Km / IMPERIAL_GALLONS_PER_100_MILES_TO_LITERS_PER_100KM;
       return (to === "miles_per_gallon" ? US_MPG_CONSTANT : IMPERIAL_MPG_CONSTANT) / litersPer100Km;
     },
     validateInput: (value) => value > 0 ? undefined : "Fuel economy requires a positive value.",
-    ...metadata("Fuel economy can be expressed as volume used per distance or distance per volume.", "L/100 km × US mpg = 235.214583; L/100 km × UK mpg = 282.480936", [{ input: 7, from: "liters_per_100km", to: "miles_per_gallon" }], factFaq(
-      "Why does fuel-economy conversion use division instead of multiplication?",
-      "L/100 km measures fuel used, while mpg measures distance traveled per fuel volume. They move in opposite directions. US and Imperial mpg are labelled separately because their gallons differ.",
-    )),
+    ...metadata("Fuel economy can be expressed as volume used per distance or distance per volume.", "L/100 km × US mpg = 235.214583; L/100 km × UK mpg = 282.480936; US gal/100 mi × 2.35214583 = L/100 km; Imp gal/100 mi × 2.82480936 = L/100 km", [{ input: 7, from: "liters_per_100km", to: "miles_per_gallon" }, { input: 1, from: "us_gallons_per_100_miles", to: "liters_per_100km" }, { input: 1, from: "imperial_gallons_per_100_miles", to: "liters_per_100km" }], [
+      ...factFaq(
+        "Why does fuel-economy conversion use division instead of multiplication?",
+        "L/100 km measures fuel used, while mpg measures distance traveled per fuel volume. They move in opposite directions. US and Imperial mpg are labelled separately because their gallons differ.",
+      ),
+      ...factFaq(
+        "What does gallons per 100 miles mean?",
+        "It is fuel used per distance, like L/100 km. One US gallon per 100 miles is about 2.35214583 L/100 km; one Imperial gallon per 100 miles is about 2.82480936 L/100 km.",
+      ),
+    ]),
   },
   {
     id: "pace", title: "Pace", converter: "custom",

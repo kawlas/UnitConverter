@@ -4,15 +4,10 @@ import { renderToPipeableStream } from "react-dom/server";
 import { HelmetProvider } from "react-helmet-async";
 import { StaticRouter } from "react-router";
 import App from "./App";
-import { categories } from "./lib/conversion-data";
-import { pairPagePath, pairPages } from "./lib/pair-pages";
+import { canonicalRoutes } from "./lib/canonical-routes";
 import { AnalyticsConsentProvider } from "./components/AnalyticsConsent";
 
-export const prerenderRoutes = [
-  "/",
-  ...categories.map(({ id }) => `/${id}`),
-  ...pairPages.map(pairPagePath),
-];
+export const prerenderRoutes = canonicalRoutes;
 
 export const render = (url: string): Promise<string> =>
   new Promise((resolve, reject) => {

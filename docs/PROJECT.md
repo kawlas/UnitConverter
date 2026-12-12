@@ -147,11 +147,11 @@ git diff --check
 ```
 
 When Playwright browsers are missing, run `npx playwright install --with-deps chromium`
-(or the platform-appropriate browser install) before E2E. The recorded shipped-redesign
-acceptance baseline is **21/21 unit tests**, **15/15 E2E tests**, **axe 4/4 with no
-serious/critical violations**, **responsive overflow 4/4**, and passing URL-state, swap,
-title, and canonical-route checks. Treat these numbers as a baseline to re-run—not as a
-claim of fresh verification for an untested change.
+(or the platform-appropriate browser install) before E2E. The confirmed baseline for main
+SHA `fa35adecec195f0a1542658263c0664d47afe9ca` is **208/208 unit tests** and **119/119
+E2E tests**. Treat these numbers as a baseline to re-run—not as a claim of fresh
+verification for an untested change. Reproducible commands and pass/fail evidence are
+recorded in [`VERIFICATION_LEDGER.md`](VERIFICATION_LEDGER.md).
 
 ## Deployment procedure
 

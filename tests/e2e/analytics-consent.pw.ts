@@ -44,6 +44,7 @@ test("does not contact Google analytics before consent and remembers decline", a
 
 test("loads GA only after opt-in and sends sanitized SPA page views", async ({ page }) => {
   const analyticsRequests: string[] = [];
+  const localOrigin = new URL(process.env.BASE_URL ?? "http://127.0.0.1:4173").origin;
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -66,12 +67,19 @@ test("loads GA only after opt-in and sends sanitized SPA page views", async ({ p
   await expect.poll(() => analyticsRequests.length).toBe(1);
   expect(analyticsRequests[0]).toContain("G-DW273J3JPK");
 
+  await expect.poll(() =>
+    page.evaluate(() =>
+      (window.dataLayer ?? []).some(
+        (entry) => Array.from(entry)[0] === "event" && Array.from(entry)[1] === "page_view",
+      ),
+    ),
+  ).toBe(true);
+
   const firstPageView = await page.evaluate(() =>
     (window.dataLayer ?? []).find((entry) => Array.from(entry)[0] === "event" && Array.from(entry)[1] === "page_view"),
   );
-  expect(firstPageView).toBeTruthy();
   const firstParameters = Array.from(firstPageView as unknown[])[2] as Record<string, string>;
-  expect(firstParameters.page_location).toBe("http://127.0.0.1:4173/length");
+  expect(firstParameters.page_location).toBe(`${localOrigin}/length`);
   expect(firstParameters.page_path).toBe("/length");
   expect(JSON.stringify(firstPageView)).not.toContain("value=7");
 
@@ -99,13 +107,21 @@ test("loads GA only after opt-in and sends sanitized SPA page views", async ({ p
 
   await page.getByRole("link", { name: /Weight conversions/i }).click();
   await expect(page).toHaveURL(/\/weight$/);
+  await expect.poll(() =>
+    page.evaluate(() => {
+      const views = (window.dataLayer ?? [])
+        .filter((entry) => Array.from(entry)[0] === "event" && Array.from(entry)[1] === "page_view")
+        .map((entry) => Array.from(entry)[2]);
+      return views[views.length - 1]?.page_path;
+    }),
+  ).toBe("/weight");
   const pageViews = await page.evaluate(() =>
     (window.dataLayer ?? [])
       .filter((entry) => Array.from(entry)[0] === "event" && Array.from(entry)[1] === "page_view")
       .map((entry) => Array.from(entry)[2]),
   );
   expect(pageViews[pageViews.length - 1]).toMatchObject({
-    page_location: "http://127.0.0.1:4173/weight",
+    page_location: `${localOrigin}/weight`,
     page_path: "/weight",
     page_title: "Weight Converter — Free Online Q Converter",
   });
@@ -141,6 +157,7 @@ test("search funnel reports only the selected tool category", async ({ page, con
   });
   await search.fill("10 kg to g");
   await page.getByRole("button", { name: "Copy instant answer" }).click();
+  await expect(page.getByRole("status", { name: "Copy status" })).toHaveText("Answer copied.");
   const copyEvent = await page.evaluate(() =>
     (window.dataLayer ?? [])
       .map((entry) => Array.from(entry))

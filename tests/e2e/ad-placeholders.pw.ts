@@ -2,9 +2,10 @@ import { expect, test } from "@playwright/test";
 
 test("reserved ad space follows useful content and makes no external requests", async ({ page }) => {
   const externalRequests: string[] = [];
+  const localOrigin = new URL(process.env.BASE_URL ?? "http://127.0.0.1:4173").origin;
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.origin !== "http://127.0.0.1:4173") externalRequests.push(request.url());
+    if (url.origin !== localOrigin) externalRequests.push(request.url());
   });
 
   await page.goto("/length", { waitUntil: "networkidle" });
