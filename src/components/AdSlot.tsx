@@ -1,22 +1,47 @@
+import { useEffect } from "react";
+import { adConfig } from "@/lib/ads";
+
 interface AdSlotProps {
   readonly placement: "converter-after-answer" | "home-after-categories";
 }
 
-const placeholdersEnabled = import.meta.env.VITE_ADSENSE_PLACEHOLDERS === "true";
-
 export default function AdSlot({ placement }: AdSlotProps) {
-  if (!placeholdersEnabled) return null;
+  useEffect(() => {
+    if (!adConfig.enabled || !adConfig.clientId || !adConfig.slotId) {
+      return;
+    }
+
+    const pushAd = () => {
+      try {
+        // @ts-expect-error - adsbygoogle injected by Google script
+        window.adsbygoogle?.push({});
+      } catch {
+        // ignore ad fill failures
+      }
+    };
+
+    pushAd();
+  }, [placement]);
+
+  const showPlaceholder = adConfig.placeholders && !adConfig.enabled;
+  if (!adConfig.enabled && !showPlaceholder) {
+    return null;
+  }
 
   return (
-    <aside
-      aria-label="Advertisement"
-      data-ad-placement={placement}
-      className="my-8 flex min-h-[120px] w-full items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 text-center sm:min-h-[180px]"
-    >
-      <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Advertisement</p>
-        <p className="mt-2 text-xs text-slate-600">Reserved responsive Google ad space</p>
-      </div>
+    <aside aria-label="Advertisement" data-ad-placement={placement} className="my-8 flex min-h-[120px] w-full items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 text-center sm:min-h-[180px]">
+      {adConfig.enabled ? (
+        <ins
+          className="adsbygoogle block w-full"
+          style={{ display: "block", minHeight: "120px" }}
+          data-ad-client={adConfig.clientId}
+          data-ad-slot={adConfig.slotId}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      ) : (
+        <p className="text-xs text-slate-500">Reserved ad space — local placeholder.</p>
+      )}
     </aside>
   );
 }
