@@ -217,7 +217,7 @@ export default function Calculator() {
         {/* Convert Button */}
         <button
           onClick={handleConvertToConverter}
-          className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-md transition flex items-center justify-center gap-2"
+          className="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl shadow-md transition flex items-center justify-center gap-2"
         >
           Convert Result
         </button>
@@ -240,7 +240,7 @@ export default function Calculator() {
         </div>
         <div className="flex-1 overflow-y-auto space-y-2 pr-1">
           {history.length === 0 ? (
-            <p className="text-sm text-zinc-400 text-center py-10">No history</p>
+            <p className="text-sm text-zinc-600 text-center py-10">No history</p>
           ) : (
             history.map((item) => (
               <div
