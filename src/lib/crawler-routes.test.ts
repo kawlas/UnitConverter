@@ -3,16 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { categories as categoryDefinitions } from "./conversion-data";
 import { pairPagePath, pairPages } from "./pair-pages";
+import { canonicalRoutes } from "./canonical-routes";
 
 const projectFile = (...segments: string[]) =>
   readFileSync(join(process.cwd(), ...segments), "utf8");
 
-const canonicalPaths = [
-  "/",
-  "/calculator",
-  ...categoryDefinitions.map(({ id }) => `/${id}`),
-  ...pairPages.map(pairPagePath),
-];
+const canonicalPaths = [...canonicalRoutes];
 
 describe("crawler and route contracts", () => {
   it("publishes a permissive robots file that points at the production sitemap", () => {
@@ -38,6 +34,8 @@ describe("crawler and route contracts", () => {
       canonicalPaths.map((path) => `https://qconverter.netlify.app${path}`),
     );
     expect(locations.some((url) => url.includes("/convert/"))).toBe(false);
+    expect(locations).toHaveLength(41);
+    expect(new Set(locations).size).toBe(locations.length);
   });
 
   it("redirects the legacy alias without soft-404 catch-all rewrites", () => {

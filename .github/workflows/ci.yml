@@ -2,6 +2,9 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,6 +34,21 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      - name: Evaluate conversion correctness
+        run: npm run eval:conversions
+
+      - name: Check unit test baseline counts
+        run: |
+          total=$(npx vitest list 2>/dev/null | wc -l)
+          echo "Unit tests listed: $total (baseline 208)"
+          test -n "$total" && test "$total" -ge 208
+
+      - name: Check test baseline counts
+        run: |
+          total=$(npx playwright test --list 2>/dev/null | sed -n 's/Total: \([0-9]*\) tests.*/\1/p')
+          echo "E2E tests listed: $total (baseline 119)"
+          test -n "$total" && test "$total" -ge 119
+
       - name: Run lint
         run: npm run lint
 
@@ -40,8 +58,27 @@ jobs:
       - name: npm audit
         run: npm audit --audit-level=high
 
+  e2e:
+    name: E2E (isolated)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      # Own runner + own webServer (playwright.config.ts builds and serves
+      # dist on 127.0.0.1:4173): no shared preview server, no port collisions.
       - name: Run browser tests
         run: npm run test:e2e

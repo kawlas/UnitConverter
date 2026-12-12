@@ -51,10 +51,11 @@ npm run build
 git diff --check
 ```
 
-The shipped redesign baseline is 21/21 unit tests, 15/15 E2E tests, axe 4/4 with no
-serious/critical violations, responsive overflow 4/4, and passing URL-state, swap, title,
-and canonical checks. Re-run the commands for fresh evidence; the baseline is not a claim
-about an untested change.
+The confirmed baseline for main SHA `fa35adecec195f0a1542658263c0664d47afe9ca` is
+**208/208 unit tests** and **119/119 E2E tests**. Re-run `npm run test` and
+`npm run test:e2e` for fresh evidence; the baseline is not a claim about an untested
+change. The reproducible commands and verification log live in
+[`docs/VERIFICATION_LEDGER.md`](docs/VERIFICATION_LEDGER.md).
 
 ## Code map
 
