@@ -4,6 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  VITE_GA4_MANUAL_PAGEVIEWS_READY = "true"
+  VITE_ADSENSE_PLACEHOLDERS = "true"
+  VITE_ADSENSE_ENABLED = "false"
 
 [build.processing.html]
   pretty_urls = false
