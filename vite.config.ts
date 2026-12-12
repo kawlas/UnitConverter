@@ -10,7 +10,7 @@ export default defineConfig(({ isSsrBuild }) => ({
       rollupOptions: isSsrBuild ? undefined : {
         output: {
           manualChunks: {
-            "react-vendor": ["react", "react-dom", "react-router-dom"],
+            "react-vendor": ["react", "react-dom", "react-dom/client", "react-router-dom"],
             "utils-vendor": ["clsx", "tailwind-merge", "lucide-react"],
           },
         },
