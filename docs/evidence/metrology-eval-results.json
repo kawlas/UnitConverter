@@ -1,0 +1,11 @@
+{
+  "oracle": "docs/evidence/metrology-golden-cases.json",
+  "oracleSha256": "e3b64f7c614b7b4035356d5d7f5e2d31d201c80f49e18c57c7c885fc0306de28",
+  "totalCases": 102,
+  "approvedCases": 73,
+  "passed": 73,
+  "failed": 0,
+  "quarantined": 29,
+  "failures": [],
+  "generatedBy": "scripts/metrology-eval.mjs"
+}

@@ -568,7 +568,14 @@ const ConversionSection: React.FC<ConversionSectionProps> = ({
             </Button>
           </div>
         </div>
-        <p className="mt-3 min-h-5 text-sm text-slate-500" role="status" aria-live="polite" aria-atomic="true">{status}</p>
+        <p
+          className="mt-3 min-h-5 text-sm text-slate-500"
+          role={status ? "status" : undefined}
+          aria-live={status ? "polite" : undefined}
+          aria-atomic={status ? "true" : undefined}
+        >
+          {status}
+        </p>
       </section>
 
       <BatchConversion
