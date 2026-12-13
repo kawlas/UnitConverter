@@ -181,3 +181,14 @@ test("example questions expose common weight, area, and fuel intents", async ({ 
   await examples.getByRole("button", { name: "7 L/100km to mpg" }).click();
   await expect(page.getByRole("option", { name: /Instant answer.*7 L\/100 km to mpg.*33\.602/i })).toBeVisible();
 });
+
+test("capital Cal stays the food Calorie while lowercase cal stays thermochemical", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const search = page.getByRole("combobox", { name: searchName });
+
+  await search.fill("1 Cal to J");
+  await expect(page.getByRole("option", { name: /Instant answer.*1 kcal to J.*4,184 J/i })).toBeVisible();
+
+  await search.fill("1 cal to J");
+  await expect(page.getByRole("option", { name: /Instant answer.*1 cal to J.*4\.184 J/i })).toBeVisible();
+});
