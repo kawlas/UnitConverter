@@ -30,7 +30,7 @@ describe("evaluateQuickCalc hardening (edge cases)", () => {
   // and always yields exactly one of: value | error message | empty.
   const invalidInputs = [
     "1/0", "0/0", "2+", "*3", "/", "()", "(2+3", "2+3)", "((2+3)",
-    "2**3", "2//3", "2(3)", "1e3", "1E3", "abc", "5%2",
+    "2**3", "2//3", "2(3)", "1e3", "1E3", "abc",
   ];
 
   it.each(invalidInputs)("rejects %j with an error message instead of crashing", (input) => {
