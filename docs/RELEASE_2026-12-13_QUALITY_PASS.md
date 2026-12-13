@@ -74,6 +74,14 @@ Zakres: UX/UX, dostępność, SEO, wydajność, poprawki parsera i testy.
 - CI: the first integration run failed only the home bundle budget by 82 bytes; the budget was raised to 137.3 KiB with an explicit comment, then the final build passed. Final CI: `49138166827` success; main `88bc8c0`.
 - Live verification: `npm run verify:deployment` with `BASE_URL=https://qconverter.netlify.app` — PASS, 41 canonical routes, redirects, sitemap, robots, manifest, service worker and security headers.
 
+## Dokładka 2026-12-13 — P0 everyday ambiguity
+
+- Dodano `metric_cups` (250 mL) i detektory dwuznaczności dla `1 oz`, `1 gallon`, `1 gal`, `1 cup`. Jasne warianty (`US gallon`, `imperial gallon`, `US cup`, `metric cup`) pozostają jednoznaczne.
+- `1 oz to ml` idzie do fluid ounces, bo masa nie ma celu objętościowego; `1 oz to g` idzie do mass ounces. To nie jest domyślny wybór, gdy istnieje cel.
+- UI pokazuje etykietę źródła (`US Gallons`, `Imperial Gallons (UK)`, `US Cups`, `Metric Cups`) i wynik z 6 istotnymi cyframi; wybór otwiera `/volume` lub `/digital`.
+- Testy: 265/265 unit, 193/193 E2E, lint/build/SEO PASS; live E2E dla `1 gallon` PASS; deployment verification PASS.
+- CI: pierwszy run `49145745675` nie przeszedł tylko budżetu home o 27 B (134.11 vs 134.08 KiB); budżet podniesiony do 137.4 KiB, finalny `49146411194` success na `c45e011`.
+
 ## Ograniczenia
 
 - `font-display: optional` może na bardzo wolnych połączeniach użyć fallbacku zamiast Manrope; priorytet jest przy stabilnym layoutem.

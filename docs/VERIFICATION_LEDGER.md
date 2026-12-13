@@ -10,6 +10,14 @@
 - Bundle budget: home route 132.02 KiB gzip against 134.08 KiB limit (+82 bytes for the alternative helper).
 - Live: `https://qconverter.netlify.app` deployment verification PASS (41 canonical routes, redirects, sitemap, robots, manifest, service worker, security headers).
 
+## P0 everyday ambiguity (2026-12-13)
+
+- Added `metric_cups` (250 mL / 0.25 L) and made `1 oz`, `1 gallon`, `1 gal`, `1 cup` and `1 gal` ambiguous between mass/volume and US/UK or US/metric readings. Explicit `US gallon`, `imperial gallon`, `US cup` and `metric cup` remain unambiguous.
+- `1 oz to ml` resolves to fluid ounces because the mass ounce has no compatible volume target; `1 oz to g` resolves to mass ounces. This is target-aware, not a silent default when a target exists.
+- UI now shows the source label (`US Gallons`, `Imperial Gallons (UK)`, `US Cups`, `Metric Cups`) and 6-significant-digit results; choosing a button opens the matching `/volume` or `/digital` route.
+- Tests: 265/265 unit, 193/193 E2E, lint/build/SEO PASS; live E2E for `1 gallon` PASS; deployment verification PASS.
+- CI: first run `49145745675` failed the home budget by 27 bytes (134.11 vs 134.08 KiB); budget raised to 137.4 KiB, final CI `49146411194` success on `c45e011`.
+
 ## Canonical main verification
 
 - Repository: `kawlas/UnitConverter`
