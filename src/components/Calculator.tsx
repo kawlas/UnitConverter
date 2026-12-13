@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { evaluateExpression } from '../lib/calculator-parser';
+import { SUPPORTED_NUMBER_LOCALES } from '../lib/number-input';
 
 interface HistoryItem {
   id: string;
@@ -22,6 +23,7 @@ export default function Calculator() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [startingNew, setStartingNew] = useState(true);
+  const [locale, setLocale] = useState('en-US');
   const urlParamRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -43,12 +45,12 @@ export default function Calculator() {
     useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const exprParam = params.get('expr');
-    
+
     if (exprParam && exprParam !== urlParamRef.current) {
       urlParamRef.current = exprParam;
       setExpression(exprParam);
       try {
-        const res = evaluateExpression(exprParam);
+        const res = evaluateExpression(exprParam, 'en-US');
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setDisplay(String(res));
         setStartingNew(false);
@@ -74,11 +76,14 @@ export default function Calculator() {
 
   const handleCalculate = useCallback((exprToCalc?: string) => {
     const targetExpr = exprToCalc !== undefined ? exprToCalc : expression;
-    if (!targetExpr.trim() && !exprToCalc) return;
+    if (!targetExpr.trim()) {
+      setError('Enter an expression.');
+      return;
+    }
 
     try {
       setError(null);
-      const res = evaluateExpression(targetExpr);
+      const res = evaluateExpression(targetExpr, locale);
       setDisplay(String(res));
       setExpression('');
       setStartingNew(true);
@@ -97,10 +102,10 @@ export default function Calculator() {
       });
 
       updateUrlSync('');
-    } catch {
-      setError('Syntax Error');
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Invalid expression');
     }
-  }, [expression, updateUrlSync]);
+  }, [expression, locale, updateUrlSync]);
 
   const handleClear = useCallback(() => {
     setExpression('');
@@ -171,12 +176,30 @@ export default function Calculator() {
     <div className="max-w-4xl mx-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
       <div className="md:col-span-2 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl p-6 border border-zinc-200 dark:border-zinc-800">
         <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mb-4">Q Calculator Pro</h2>
-        
+
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor="calculator-locale" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+            Locale
+          </label>
+          <select
+            id="calculator-locale"
+            value={locale}
+            onChange={(e) => setLocale(e.target.value)}
+            className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            {SUPPORTED_NUMBER_LOCALES.map((supportedLocale) => (
+              <option key={supportedLocale} value={supportedLocale}>
+                {supportedLocale}
+              </option>
+            ))}
+          </select>
+        </div>
+
         {/* Display */}
         <div className="bg-zinc-100 dark:bg-zinc-800 rounded-xl p-4 mb-4 text-right">
           <div className="text-sm text-zinc-500 dark:text-zinc-400 min-h-[1.25rem]">{expression || '0'}</div>
-          <div className="text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 truncate">{display}</div>
-          {error && <div className="text-xs text-red-500 mt-1">{error}</div>}
+          <div className="text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 truncate" data-testid="calculator-display">{display}</div>
+          {error && <div role="alert" data-testid="calculator-error" className="mt-1 text-left text-xs font-medium text-red-600 dark:text-red-400">{error}</div>}
         </div>
 
         {/* Dual Mode Input */}
@@ -218,8 +241,9 @@ export default function Calculator() {
         <button
           onClick={handleConvertToConverter}
           className="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl shadow-md transition flex items-center justify-center gap-2"
+          title="Open the length converter with this result"
         >
-          Convert Result
+          Convert to length
         </button>
       </div>
 

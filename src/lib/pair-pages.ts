@@ -159,7 +159,7 @@ export const pairPages: readonly PairPageDefinition[] = [
     categoryId: "speed",
     fromUnit: "mph",
     toUnit: "kph",
-    title: "Miles per Hour to Kilometers per Hour Converter",
+    title: "Miles per Hour to Kilometers per Hour",
     description: "Convert mph to km/h instantly using the exact mile definition, with common driving-speed examples and a live calculator.",
     intro: "Use this mph-to-km/h converter when comparing speed limits, vehicle specifications, running speeds and travel information across unit systems.",
     formula: "km/h = mph × 1.609344",

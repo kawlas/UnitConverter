@@ -5,7 +5,7 @@ test("calculator Convert Result opens the length converter with the value", asyn
   const expression = page.getByPlaceholder(/Type expression/);
   await expect(expression).toHaveValue("10/2");
 
-  await page.getByRole("button", { name: "Convert Result" }).click();
+  await page.getByRole("button", { name: "Convert to length" }).click();
   await expect(page).toHaveURL(/\/length\?value=5$/);
   await expect(page.getByRole("heading", { name: "Length Converter", exact: true })).toBeVisible();
 });

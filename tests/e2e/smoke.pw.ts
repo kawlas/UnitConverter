@@ -195,6 +195,51 @@ test("search opens the best category with one Enter press", async ({ page }) => 
   ).toBeVisible();
 });
 
+test("all-units board edits update the result and URL", async ({ page }) => {
+  await page.goto("/length?from=kilometers&to=miles&value=1", { waitUntil: "domcontentloaded" });
+
+  const meters = page.getByLabel("Meters value", { exact: true });
+  await expect(meters).toHaveValue("1,000");
+  await meters.fill("1000");
+  await meters.blur();
+
+  await expect(page.getByLabel("From")).toHaveValue("1000");
+  await expect(page.locator("#length-result")).toHaveValue("0.62");
+  await expect.poll(() => new URL(page.url()).searchParams.get("from")).toBe("meters");
+});
+
+test("all-units board rejects invalid input and reverts on blur", async ({ page }) => {
+  await page.goto("/length?from=kilometers&to=miles&value=1", { waitUntil: "domcontentloaded" });
+
+  const meters = page.getByLabel("Meters value", { exact: true });
+  await meters.fill("not-a-number");
+  await expect(page.getByRole("alert")).toContainText("Enter a valid number for this unit.");
+  await meters.blur();
+  await expect(meters).toHaveValue("1,000");
+  await expect(page.locator("#length-result")).toHaveValue("0.62");
+});
+
+test("unit notes open from the all-units table and close with Escape", async ({ page }) => {
+  await page.goto("/length?from=kilometers&to=miles&value=1", { waitUntil: "domcontentloaded" });
+
+  await page.getByRole("button", { name: "What is Meters?" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("The base unit of length in the SI system.");
+  await expect(dialog).toContainText("A standard doorway is about 2 m tall.");
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("home explains common shortcuts in a compact disclosure", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  await page.getByText("What do the shortcuts mean?").click();
+  await expect(page.getByText("1 km = 1,000 m; about 0.621 mi.")).toBeVisible();
+  await expect(page.getByText("1 lb = 0.45359237 kg.")).toBeVisible();
+});
+
 test("history starts after user input and ignores preference-only changes", async ({ page }) => {
   await page.goto("/length", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(650);

@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Input } from "./ui/input";
 import { Copy, Search, X } from "lucide-react";
 import { categories } from "@/lib/conversion-data";
-import { buildSmartConversionUrl, parseSmartConversionQuery } from "@/lib/smart-query";
+import { buildSmartConversionUrl, parseSmartConversionQuery, type SmartConversionSuccess } from "@/lib/smart-query";
 import { trackProductEvent } from "@/lib/analytics";
 
 interface SearchBarProps {
@@ -51,6 +51,9 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, placeholder = "Search c
   const smartAnswer = smartResult
     ? smartResult.resultDisplay ?? `${formatSmartResult(smartResult.result)} ${smartResult.toSymbol}`
     : "";
+  const ambiguity = smartConversion.status === "ambiguous" ? smartConversion : undefined;
+  const alternatives = ambiguity?.alternatives ?? [];
+  const hasAlternatives = alternatives.length > 1;
   const resultCount = results.length + (smartResult ? 1 : 0);
 
   const updateSearch = (value: string) => {
@@ -80,6 +83,12 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, placeholder = "Search c
     navigate(destination);
   };
 
+  const chooseSmartAlternative = (conversion: SmartConversionSuccess) => {
+    trackProductEvent("smart_query_opened", conversion.categoryId);
+    updateSearch("");
+    navigate(buildSmartConversionUrl(conversion));
+  };
+
   const copySmartResult = async () => {
     if (!smartResult) return;
     const source = smartResult.inputDisplay ?? `${smartResult.value} ${smartResult.fromSymbol}`;
@@ -104,7 +113,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, placeholder = "Search c
     return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
   }, []);
 
-  const resultsOpen = isOpen && resultCount > 0;
+  const resultsOpen = isOpen && (resultCount > 0 || hasAlternatives);
   const activeSmartResult = Boolean(smartResult && activeIndex === 0);
   const categoryIndex = activeIndex - (smartResult ? 1 : 0);
   const activeResult = resultsOpen && categoryIndex >= 0 ? results[categoryIndex] : undefined;
@@ -252,6 +261,33 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, placeholder = "Search c
               </Link>
             ))}
           </div>
+          {hasAlternatives && (
+            <div
+              role="group"
+              aria-label="Ambiguous conversion"
+              aria-live="polite"
+              className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3"
+            >
+              <p className="text-sm font-semibold text-amber-950">{ambiguity?.message}</p>
+              <div className="mt-2 grid gap-2">
+                {alternatives.map((alternative) => (
+                  <button
+                    key={`${alternative.from}-${alternative.to}`}
+                    type="button"
+                    onClick={() => chooseSmartAlternative(alternative)}
+                    className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-amber-300 bg-white px-3 py-2 text-left text-sm transition-colors hover:border-amber-400 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                  >
+                    <span className="min-w-0 font-medium text-slate-800">
+                      {alternative.inputDisplay ?? `${alternative.value} ${alternative.fromSymbol}`}
+                    </span>
+                    <span className="shrink-0 font-bold text-slate-950">
+                      {formatSmartResult(alternative.result)} {alternative.toSymbol}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {smartResult && (
             <div className="mt-2 flex items-center justify-end gap-3 border-t border-slate-200 px-2 pt-2">
               <p className="hidden min-w-0 text-xs leading-5 text-slate-500 sm:block">Copy the answer now or press Enter for the full calculator.</p>
@@ -269,13 +305,13 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, placeholder = "Search c
           )}
         </div>
       )}
-      {isOpen && conversionMessage && results.length === 0 && (
+      {isOpen && conversionMessage && !hasAlternatives && results.length === 0 && (
         <p role="status" className="relative z-20 mt-2 w-full rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 shadow-lg">
           {conversionMessage} <span className="font-medium">Try “5 ft to cm”.</span>
         </p>
       )}
       {isOpen && searchTerm.trim() && results.length === 0 && (
-        !conversionMessage && <p className="sr-only" role="status">No conversion categories found.</p>
+        !conversionMessage && !hasAlternatives && (<p className="sr-only" role="status">No conversion categories found.</p>)
       )}
     </div>
   );

@@ -1,45 +1,68 @@
+import { parseLocaleQuantity } from "./number-input";
+
 export interface ParseResult {
   value: number;
   error?: string;
 }
 
-export const sanitizeExpression = (input: string): string => {
-  const trimmed = input.replace(/[^0-9+\-*/().%\s]/g, '');
-  return trimmed.replace(/\s+/g, ' ');
+const scanLocaleNumber = (
+  input: string,
+  start: number,
+  locale: string,
+): { value: number; end: number } | undefined => {
+  let end = start;
+  let best: { value: number; end: number } | undefined;
+
+  while (end < input.length) {
+    const character = input[end];
+    if (!/[\d., \u00a0\u202f]/.test(character)) break;
+    end += 1;
+    const candidate = input.slice(start, end);
+    const value = parseLocaleQuantity(candidate, locale);
+    if (value !== undefined) {
+      best = { value, end };
+    }
+  }
+
+  return best;
 };
 
-export const evaluateExpression = (expression: string): number => {
-  if (typeof expression !== 'string') {
-    throw new Error('Invalid expression');
+export const sanitizeExpression = (input: string): string => {
+  const trimmed = input.replace(/[^0-9+\-*/().%\s]/g, "");
+  return trimmed.replace(/\s+/g, " ");
+};
+
+export const evaluateExpression = (expression: string, locale: string = "en-US"): number => {
+  if (typeof expression !== "string") {
+    throw new Error("Invalid expression");
   }
-  
+
   if (/[a-zA-Z_$]/.test(expression)) {
-    throw new Error('Invalid expression');
+    throw new Error("Unsupported characters or units. Use numbers and + - * / ( ).");
   }
-  
+
   if (/[a-zA-Z_$][a-zA-Z0-9_$]*\s*\(/.test(expression)) {
-    throw new Error('Invalid expression');
+    throw new Error("Unsupported characters or units. Use numbers and + - * / ( ).");
   }
 
-  // Convert percentage postfix to division: "5%" or "5 %" at end/middle -> "(5/100)"
-  // But keep modulo when % is between two numbers: "50 % 10" stays as modulo
-  const withPercentage = expression.replace(/([0-9.]+)\s*%(?!\s*[0-9])/g, '($1/100)');
-
-  const sanitized = sanitizeExpression(withPercentage);
+  const sanitized = expression.replace(/\s+/g, " ");
   if (!sanitized.trim()) {
     return 0;
   }
 
   try {
-    const tokens = tokenize(sanitized);
+    const tokens = tokenize(sanitized, locale);
     const parser = new SafeParser(tokens);
     const result = parser.parse();
-    if (typeof result !== 'number' || !Number.isFinite(result)) {
-      throw new Error('Invalid result');
+    if (typeof result !== "number" || !Number.isFinite(result)) {
+      throw new Error("Invalid result");
     }
     return result;
-  } catch {
-    throw new Error('Invalid expression');
+  } catch (error) {
+    if (error instanceof Error && /Bad input|Unexpected token|Missing closing|Invalid number/.test(error.message)) {
+      throw new Error("Enter a valid number and operators for the selected locale.");
+    }
+    throw error;
   }
 };
 
@@ -119,7 +142,7 @@ class SafeParser {
   }
 }
 
-function tokenize(input: string): string[] {
+function tokenize(input: string, locale: string): string[] {
   const tokens: string[] = [];
   let i = 0;
   while (i < input.length) {
@@ -133,22 +156,23 @@ function tokenize(input: string): string[] {
       i++;
       continue;
     }
-    if (/[0-9.]/.test(char)) {
-      let numStr = '';
-      while (i < input.length && /[0-9.]/.test(input[i])) {
-        numStr += input[i];
-        i++;
+    if (/[0-9.,]/.test(char)) {
+      const scanned = scanLocaleNumber(input, i, locale);
+      if (!scanned) {
+        throw new Error('Bad input');
       }
-      // Support percent notation: 5% => 0.05
-      if (i < input.length && input[i] === '%') {
-        const value = parseFloat(numStr);
-        if (!isNaN(value)) {
-          tokens.push(String(value / 100));
-          i++;
-          continue;
-        }
+      tokens.push(String(scanned.value));
+      i = scanned.end;
+
+      // Support percent notation: 5% => 0.05, but keep 50 % 10 as modulo.
+      let percentIndex = i;
+      while (percentIndex < input.length && /\s/.test(input[percentIndex])) {
+        percentIndex += 1;
       }
-      tokens.push(numStr);
+      if (input[percentIndex] === '%' && !/^\s*\d/.test(input.slice(percentIndex + 1))) {
+        tokens[tokens.length - 1] = String(scanned.value / 100);
+        i = percentIndex + 1;
+      }
       continue;
     }
     throw new Error('Bad input');

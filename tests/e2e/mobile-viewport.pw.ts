@@ -31,6 +31,15 @@ test.describe("320x568 mobile viewport", () => {
     ]) {
       await page.goto(landing.path, { waitUntil: "networkidle" });
 
+      const answerBox = await page.getByTestId("answer-first").boundingBox();
+      const fromBox = await page.getByRole("textbox", { name: "From" }).boundingBox();
+      expect(answerBox, `${landing.path}: answer-first not found`).not.toBeNull();
+      expect(fromBox, `${landing.path}: From input not found`).not.toBeNull();
+      expect(
+        answerBox!.y + answerBox!.height,
+        `${landing.path}: answer-first must sit above the converter`,
+      ).toBeLessThanOrEqual(fromBox!.y);
+
       const primaryControls = [
         page.getByRole("heading", { name: landing.heading, exact: true }),
         page.getByRole("textbox", { name: "From" }),

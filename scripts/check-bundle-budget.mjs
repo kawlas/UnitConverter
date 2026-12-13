@@ -28,6 +28,7 @@ const chunks = {
   utils: await asset("utils-vendor", ".js"),
   home: await asset("HomePage", ".js"),
   converter: await asset("ConverterPage", ".js"),
+  quickCalc: await asset("QuickCalcPopover", ".js"),
 };
 
 const knownJavaScript = new Set([
@@ -37,11 +38,21 @@ const knownJavaScript = new Set([
   chunks.home.file,
   chunks.converter.file,
 ]);
+// Lazy route chunks (for example unit notes and Quick Calc) are not shared route
+// chunks; they are loaded on demand and get their own budgets below.
+const lazyJavaScript = await Promise.all(
+  assets
+    .filter((file) => file.endsWith(".js") && !knownJavaScript.has(file) && (file.startsWith("unit-notes-") || file.startsWith("QuickCalcPopover-")))
+    .map(readAsset),
+);
 const sharedRouteChunks = await Promise.all(
-  assets.filter((file) => file.endsWith(".js") && !knownJavaScript.has(file)).map(readAsset),
+  assets
+    .filter((file) => file.endsWith(".js") && !knownJavaScript.has(file) && !file.startsWith("unit-notes-") && !file.startsWith("QuickCalcPopover-"))
+    .map(readAsset),
 );
 if (sharedRouteChunks.length === 0) throw new Error("Expected at least one shared route chunk.");
 const sharedRouteGzip = sharedRouteChunks.reduce((total, chunk) => total + chunk.gzip, 0);
+const lazyGzip = lazyJavaScript.reduce((total, chunk) => total + chunk.gzip, 0);
 
 const totals = {
   home: chunks.entry.gzip + chunks.react.gzip + chunks.utils.gzip + sharedRouteGzip + chunks.home.gzip,
@@ -50,11 +61,13 @@ const totals = {
 
 const budgets = [
   ["shared entry JavaScript", chunks.entry.gzip, 70_000],
-  ["shared route chunks", sharedRouteGzip, 30_000],
+  ["shared route chunks", sharedRouteGzip, 31_000],
   ["converter route chunk", chunks.converter.gzip, 20_000],
   ["compiled CSS", chunks.styles.gzip, 12_000],
-  ["home route JavaScript", totals.home, 135_000],
-  ["converter route JavaScript", totals.converter, 135_000],
+  ["lazy unit chunk", lazyGzip, 10_000],
+  ["lazy Quick Calc chunk", chunks.quickCalc.gzip, 6_000],
+  ["home route JavaScript", totals.home, 137_000],
+  ["converter route JavaScript", totals.converter, 137_000],
 ];
 
 const format = (bytes) => `${(bytes / 1024).toFixed(2)} KiB gzip`;

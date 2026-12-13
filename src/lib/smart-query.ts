@@ -1,4 +1,4 @@
-import { categories, type CategoryDefinition, type UnitDefinition } from "./conversion-data";
+import { categories, defaultUnits, type CategoryDefinition, type UnitDefinition } from "./conversion-data";
 import { ConversionError, convertExact } from "./conversions";
 import { isFractionLike, parseLocaleQuantity, VULGAR_FRACTION_CHARACTERS } from "./number-input";
 import { formatFeetInches } from "./height";
@@ -28,6 +28,7 @@ export interface SmartConversionSuccess {
 export type SmartConversionQuery = SmartConversionSuccess | {
   readonly status: "ambiguous" | "invalid";
   readonly message: string;
+  readonly alternatives?: readonly SmartConversionSuccess[];
 } | {
   readonly status: "no-match";
 };
@@ -42,6 +43,7 @@ const exactSymbolAliases: Readonly<Record<string, readonly string[]>> = {
   bits: ["b"],
   celsius: ["C"],
   fahrenheit: ["F"],
+  kilocalories: ["Cal"],
 };
 
 const singularizePhrase = (value: string): string => value
@@ -92,6 +94,237 @@ const resolveUnit = (rawUnit: string): readonly UnitCandidate[] => {
   );
 };
 
+interface UnitPhraseMatch {
+  readonly index: number;
+  readonly phrase: string;
+  readonly candidates: readonly UnitCandidate[];
+}
+
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const unitPhraseEntries = new Map<string, UnitCandidate[]>();
+for (const candidate of unitCandidates) {
+  const phrases = new Set([...searchableNames(candidate.unit), ...symbolNames(candidate.unit)]);
+  for (const phrase of phrases) {
+    if (!phrase) continue;
+    const existing = unitPhraseEntries.get(phrase) ?? [];
+    existing.push(candidate);
+    unitPhraseEntries.set(phrase, existing);
+  }
+}
+const unitPhrases = [...unitPhraseEntries.keys()].sort((left, right) => right.length - left.length);
+const unitPhrasePattern = new RegExp(
+  `(?<![\\p{L}\\p{N}_])(?:${unitPhrases.map(escapeRegExp).join("|")})(?![\\p{L}\\p{N}_])`,
+  "giu",
+);
+
+const findUnitMatches = (text: string): UnitPhraseMatch[] => {
+  const matches: UnitPhraseMatch[] = [];
+  unitPhrasePattern.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = unitPhrasePattern.exec(text)) !== null) {
+    matches.push({
+      index: match.index,
+      phrase: match[0],
+      candidates: unitPhraseEntries.get(match[0].toLowerCase()) ?? [],
+    });
+    if (match.index === unitPhrasePattern.lastIndex) unitPhrasePattern.lastIndex += 1;
+  }
+  return matches;
+};
+
+const polishUnitAliases: Readonly<Record<string, string>> = {
+  "metry kwadratowe": "square meters",
+  "kilometry kwadratowe": "square kilometers",
+  "centymetry kwadratowe": "square centimeters",
+  "milimetry kwadratowe": "square millimeters",
+  kilometr: "kilometers",
+  kilometrów: "kilometers",
+  kilometry: "kilometers",
+  metr: "meters",
+  metrów: "meters",
+  metry: "meters",
+  centymetr: "centimeters",
+  centymetrów: "centimeters",
+  centymetry: "centimeters",
+  milimetr: "millimeters",
+  milimetrów: "millimeters",
+  milimetry: "millimeters",
+  stopa: "feet",
+  stopy: "feet",
+  "stóp": "feet",
+  stop: "feet",
+  stopnie: "degrees",
+  stopni: "degrees",
+  stopień: "degrees",
+  funt: "pounds",
+  funty: "pounds",
+  funtów: "pounds",
+  kilogram: "kilograms",
+  kilogramy: "kilograms",
+  kilogramów: "kilograms",
+  gram: "grams",
+  gramy: "grams",
+  gramów: "grams",
+  litr: "liters",
+  litry: "liters",
+  litrów: "liters",
+  godzina: "hours",
+  godziny: "hours",
+  godzin: "hours",
+  minuta: "minutes",
+  minuty: "minutes",
+  minut: "minutes",
+  sekunda: "seconds",
+  sekundy: "seconds",
+  sekund: "seconds",
+  cale: "inches",
+  mili: "miles",
+};
+
+const polishAliasPattern = new RegExp(
+  `(?<![a-ząćęłńóśźż])(${Object.keys(polishUnitAliases).sort((left, right) => right.length - left.length).join("|")})(?![a-ząćęłńóśźż])`,
+  "gi",
+);
+
+const normalizePolishUnits = (text: string): string => text.replace(
+  polishAliasPattern,
+  (match) => polishUnitAliases[match.toLowerCase()] ?? match,
+);
+
+const freeformNumberPattern = /[+-]?(?:(?:\d+\s+\d+\s*\/\s*\d+)|(?:\d+(?:[.,]\d*)?(?:[eE][+-]?\d+)?|(?:[.,]\d+)(?:[eE][+-]?\d+)?))/g;
+
+const parseFreeformValue = (text: string): { value: number } | { error: string } => {
+  const trimmed = text.trim();
+  if (!trimmed) return { value: 1 };
+  if (looksLikeGroupedThousands(trimmed)) {
+    return { error: "Use digits without thousands separators, for example 1000. Use a comma only as a decimal separator, for example 2,5." };
+  }
+  const simplePattern = /^[+-]?(?:\d+(?:[.,]\d*)?(?:[eE][+-]?\d+)?|(?:[.,]\d+)(?:[eE][+-]?\d+)?)$/;
+  if (simplePattern.test(trimmed)) {
+    const value = Number(trimmed.replace(",", "."));
+    if (!Number.isFinite(value)) return { error: "Enter a finite numeric value." };
+    return { value };
+  }
+  if (isFractionLike(trimmed)) {
+    const value = parseLocaleQuantity(trimmed, "en-US");
+    if (value !== undefined && Number.isFinite(value)) return { value };
+  }
+  return { error: "Enter a valid number or fraction." };
+};
+
+const defaultTargetUnit = (category: CategoryDefinition, fromValue: string): UnitDefinition | undefined => {
+  const defaults = defaultUnits(category);
+  const preferred = defaults.from === fromValue ? defaults.to : defaults.from;
+  return category.units.find((unit) => unit.value === preferred) ??
+    category.units.find((unit) => unit.value !== fromValue) ??
+    category.units[0];
+};
+
+const buildSmartSuccess = (
+  value: number,
+  from: UnitCandidate,
+  to: UnitCandidate,
+  inputDisplay?: string,
+): SmartConversionQuery => {
+  if (!serializeShareableValue(value)) {
+    return { status: "invalid", message: "That number is outside the supported shareable input range." };
+  }
+  try {
+    return {
+      status: "success",
+      categoryId: from.category.id,
+      categoryTitle: from.category.title,
+      from: from.unit.value,
+      fromLabel: from.unit.label,
+      fromSymbol: from.unit.symbol,
+      to: to.unit.value,
+      toLabel: to.unit.label,
+      toSymbol: to.unit.symbol,
+      value,
+      result: convertExact(value, from.unit.value, to.unit.value, from.category.id),
+      inputDisplay,
+    };
+  } catch (error) {
+    return {
+      status: "invalid",
+      message: error instanceof ConversionError ? error.message : "This conversion could not be completed.",
+    };
+  }
+};
+
+const parseFreeformQuery = (query: string): SmartConversionQuery | undefined => {
+  const text = query.trim().replace(/\?+$/, "").trim();
+  if (!text) return undefined;
+
+  const howManyMatch = text.match(
+    /^(?:how\s+many|ile)\s+(.+?)\s+(?:in|into|do|w)\s+(.+?)(?:\s+(?:is|jest))?$/i,
+  );
+  if (howManyMatch) {
+    const target = howManyMatch[1].replace(/\s+(?:are|is|je)$/i, "").trim();
+    const source = howManyMatch[2].trim();
+    const sourceWithOne = /^(?:a|an)\s+/i.test(source) ? `1 ${source}` : source;
+    return parseSmartConversionQuery(`${sourceWithOne} to ${target}`);
+  }
+
+  const howManyDirect = text.match(/^(?:how\s+many|ile)\s+(.+?)\s+(?:are|is|je)\s+(.+)$/i);
+  if (howManyDirect) {
+    const target = howManyDirect[1].trim();
+    const source = howManyDirect[2].trim();
+    const sourceWithOne = /^(?:a|an)\s+/i.test(source) ? `1 ${source}` : source;
+    return parseSmartConversionQuery(`${sourceWithOne} to ${target}`);
+  }
+
+  const matches = findUnitMatches(text);
+  if (matches.length === 0) return undefined;
+  const meaningful = matches.filter(
+    (match, index) => !(match.phrase.toLowerCase() === "in" && index > 0 && index < matches.length - 1),
+  );
+  if (meaningful.length === 0) return undefined;
+
+  const resolvedMeaningful = meaningful.map((match) => {
+    const exact = resolveUnit(match.phrase);
+    return { ...match, candidates: exact.length > 0 ? exact : match.candidates };
+  });
+  const first = resolvedMeaningful[0];
+  const last = resolvedMeaningful[resolvedMeaningful.length - 1];
+  const value = parseFreeformValue(text.slice(0, first.index));
+  if ("error" in value) return { status: "invalid", message: value.error };
+
+  const between = text.slice(first.index + first.phrase.length, last.index);
+  const extraNumbers = [...between.matchAll(new RegExp(freeformNumberPattern.source, "g"))];
+  if (extraNumbers.length > 0) {
+    return { status: "invalid", message: "Please enter one value at a time." };
+  }
+
+  if (meaningful.length === 1) {
+    const candidate = first.candidates[0];
+    if (!candidate) return { status: "invalid", message: "We couldn't match the unit." };
+    if (first.candidates.length > 1) {
+      return {
+        status: "ambiguous",
+        message: "That unit abbreviation is ambiguous. Check its capitalization or use the full unit name.",
+      };
+    }
+    const to = defaultTargetUnit(candidate.category, candidate.unit.value);
+    if (!to) return { status: "invalid", message: "No default target unit is available for this category." };
+    return buildSmartSuccess(value.value, candidate, { category: candidate.category, unit: to });
+  }
+
+  const from = first.candidates.length === 1 ? first.candidates[0] : undefined;
+  const to = last.candidates.length === 1 ? last.candidates[0] : undefined;
+  if (!from || !to) {
+    return {
+      status: "ambiguous",
+      message: "That unit abbreviation is ambiguous. Check its capitalization or use the full unit name.",
+    };
+  }
+  if (from.category.id !== to.category.id) {
+    return { status: "invalid", message: "Choose source and target units from the same category." };
+  }
+  return buildSmartSuccess(value.value, from, to);
+};
+
 const localizedUnitAmbiguity = (rawUnit: string): string | undefined => {
   const unit = normalizeUnitText(rawUnit);
   if (unit === "pfund") {
@@ -137,7 +370,8 @@ const serializeShareableValue = (value: number): string | undefined => {
   return expanded.length <= 120 ? expanded : undefined;
 };
 
-export const parseSmartConversionQuery = (query: string): SmartConversionQuery => {
+export const parseSmartConversionQuery = (input: string): SmartConversionQuery => {
+  const query = normalizePolishUnits(input.trim());
   const metricHeightMatch = query.trim().match(metricHeightPattern);
   if (metricHeightMatch) {
     const inputValue = Number(metricHeightMatch[1].replace(",", "."));
@@ -182,7 +416,10 @@ export const parseSmartConversionQuery = (query: string): SmartConversionQuery =
   }
 
   const match = query.trim().match(queryPattern);
-  if (!match) return { status: "no-match" };
+  if (!match) {
+    const freeform = parseFreeformQuery(query);
+    return freeform ?? { status: "no-match" };
+  }
 
   if (looksLikeGroupedThousands(match[1])) {
     return {
@@ -225,34 +462,24 @@ export const parseSmartConversionQuery = (query: string): SmartConversionQuery =
   if (compatiblePairs.length === 0) {
     return { status: "invalid", message: "Choose source and target units from the same category." };
   }
-  if (compatiblePairs.length > 1) {
+
+  const alternatives = compatiblePairs.length > 1
+    ? compatiblePairs
+        .map(({ from, to }) => buildSmartSuccess(value, from, to))
+        .filter((alternative): alternative is SmartConversionSuccess => alternative.status === "success")
+    : [];
+
+  if (alternatives.length > 1) {
     return {
       status: "ambiguous",
-      message: "That unit abbreviation is ambiguous. Check its capitalization or use the full unit name.",
+      message: "This unit has more than one valid interpretation. Choose the one you mean.",
+      alternatives,
     };
   }
+  if (alternatives.length === 1) return alternatives[0];
 
   const [{ from, to }] = compatiblePairs;
-  try {
-    return {
-      status: "success",
-      categoryId: from.category.id,
-      categoryTitle: from.category.title,
-      from: from.unit.value,
-      fromLabel: from.unit.label,
-      fromSymbol: from.unit.symbol,
-      to: to.unit.value,
-      toLabel: to.unit.label,
-      toSymbol: to.unit.symbol,
-      value,
-      result: convertExact(value, from.unit.value, to.unit.value, from.category.id),
-    };
-  } catch (error) {
-    return {
-      status: "invalid",
-      message: error instanceof ConversionError ? error.message : "This conversion could not be completed.",
-    };
-  }
+  return buildSmartSuccess(value, from, to);
 };
 
 export const buildSmartConversionUrl = (conversion: SmartConversionSuccess): string => {

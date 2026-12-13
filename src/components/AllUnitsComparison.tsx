@@ -10,6 +10,10 @@ interface AllUnitsComparisonProps {
   precision: number;
   locale: string;
   onSelectTarget: (unit: string) => void;
+  editValues?: Record<string, string>;
+  onEditUnit?: (unit: string, value: string) => void;
+  onEditBlur?: (unit: string) => void;
+  onUnitInfo?: (unit: string, trigger: HTMLElement) => void;
 }
 
 export const formatComparisonValue = (
@@ -33,6 +37,10 @@ export default function AllUnitsComparison({
   precision,
   locale,
   onSelectTarget,
+  editValues,
+  onEditUnit,
+  onEditBlur,
+  onUnitInfo,
 }: AllUnitsComparisonProps) {
   const headingId = `${categoryId}-all-units-heading`;
 
@@ -41,7 +49,11 @@ export default function AllUnitsComparison({
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div>
           <h3 id={headingId} className="text-base font-semibold text-slate-950">Compare all {title.toLowerCase()} units</h3>
-          <p className="mt-1 text-sm leading-6 text-slate-600">One input, every supported equivalent. Select any row as the main target.</p>
+          <p className="mt-1 text-sm leading-6 text-slate-600">
+          {onEditUnit
+            ? "Type in any row to make it the source; every other row updates immediately. Select a row as the main target."
+            : "One input, every supported equivalent. Select any row as the main target."}
+        </p>
         </div>
         <span className="text-xs font-medium text-slate-600">{results.length} units</span>
       </div>
@@ -57,7 +69,7 @@ export default function AllUnitsComparison({
             <thead className="bg-slate-100 text-xs uppercase tracking-[0.08em] text-slate-600">
               <tr>
                 <th scope="col" className="w-[42%] px-4 py-3 font-semibold">Unit</th>
-                <th scope="col" className="w-[36%] px-4 py-3 text-right font-semibold">Equivalent</th>
+                <th scope="col" className="w-[36%] px-4 py-3 text-right font-semibold">Value</th>
                 <th scope="col" className="w-[22%] px-4 py-3 text-right font-semibold"><span className="sr-only">Target action</span></th>
               </tr>
             </thead>
@@ -72,9 +84,32 @@ export default function AllUnitsComparison({
                     <th scope="row" className="px-4 py-3 font-medium text-slate-800">
                       <span>{unit.label}</span>{" "}
                       <span className="ml-2 font-normal text-slate-600">{unit.symbol}</span>
+                      {onUnitInfo && (
+                        <button
+                          type="button"
+                          onClick={(event) => onUnitInfo(unit.value, event.currentTarget)}
+                          aria-label={`What is ${unit.label}?`}
+                          className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                        >
+                          ?
+                        </button>
+                      )}
                     </th>
                     <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-950">
-                      {formatComparisonValue(value, locale, precision)}
+                      {onEditUnit ? (
+                        <input
+                          type="text"
+                          inputMode="text"
+                          value={editValues?.[unit.value] ?? formatComparisonValue(value, locale, precision)}
+                          onChange={(event) => onEditUnit(unit.value, event.target.value)}
+                          onBlur={() => onEditBlur?.(unit.value)}
+                          onFocus={(event) => event.currentTarget.select()}
+                          aria-label={`${unit.label} value`}
+                          className="h-9 w-full min-w-0 rounded-md border border-transparent bg-transparent px-1 text-right text-sm font-mono tabular-nums text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-500/20"
+                        />
+                      ) : (
+                        formatComparisonValue(value, locale, precision)
+                      )}
                     </td>
                     <td className="px-4 py-2 text-right">
                       {stateLabel ? (

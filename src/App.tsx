@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { Route, Routes, useRoutes, type RouteObject } from "react-router-dom";
 import ConnectivityStatus from "./components/ConnectivityStatus";
+import ScrollToTop from "./components/ScrollToTop";
 import { ThemeProvider } from "./components/DarkModeProvider";
 // `tempo-routes` is optional at runtime; dynamically load when enabled.
 
@@ -35,6 +36,7 @@ function App() {
       <ThemeProvider>
         <div>
           <ConnectivityStatus />
+          <ScrollToTop />
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/convert/:categoryId" element={<ConverterPage />} />

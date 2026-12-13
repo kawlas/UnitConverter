@@ -3,11 +3,13 @@ import { ArrowUpDown, ClipboardCopy, Link2, RotateCcw, Share2, Star } from "luci
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import AllUnitsComparison from "./AllUnitsComparison";
+import AllUnitsComparison, { formatComparisonValue } from "./AllUnitsComparison";
+import UnitNoteDialog from "./UnitNoteDialog";
 import BatchConversion from "./BatchConversion";
 import { CategoryDefinition, defaultUnits, getCategory, UnitDefinition } from "@/lib/conversion-data";
 import { ConversionError, convertAllExact, convertExact } from "@/lib/conversions";
 import { isFractionLike, parseLocaleQuantity, SUPPORTED_NUMBER_LOCALES } from "@/lib/number-input";
+import type { UnitNote } from "@/lib/unit-notes";
 import { trackProductEvent } from "@/lib/analytics";
 
 interface ConversionSectionProps {
@@ -265,6 +267,24 @@ const ConversionSection: React.FC<ConversionSectionProps> = ({
   const [historyIntentVersion, setHistoryIntentVersion] = useState(0);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [boardDrafts, setBoardDrafts] = useState<Record<string, string>>({});
+  const [boardError, setBoardError] = useState("");
+  const [infoUnitId, setInfoUnitId] = useState("");
+  const [infoNote, setInfoNote] = useState<UnitNote | null>(null);
+  const [infoLoading, setInfoLoading] = useState(false);
+  const [infoTrigger, setInfoTrigger] = useState<HTMLElement | null>(null);
+  const openUnitInfo = async (unitId: string, trigger: HTMLElement) => {
+    setInfoTrigger(trigger);
+    setInfoUnitId(unitId);
+    setInfoNote(null);
+    setInfoLoading(true);
+    try {
+      const { getUnitNote } = await import("@/lib/unit-notes");
+      setInfoNote(getUnitNote(categoryId, unitId) ?? null);
+    } finally {
+      setInfoLoading(false);
+    }
+  };
 
   const validUnit = (value: string) => units.some((unit) => unit.value === value);
   const queryHasInvalidUnit = hasHydratedUrl && ((searchParams.has("from") && !validUnit(searchParams.get("from") ?? "")) ||
@@ -379,11 +399,72 @@ const ConversionSection: React.FC<ConversionSectionProps> = ({
   const consumeHistoryIntent = () => {
     persistedHistoryIntentVersion.current = historyIntentVersionRef.current;
   };
-  const setValue = (value: string) => { markHistoryIntent(); setFromValue(value); updateUrl({ value }, true); };
-  const setFrom = (value: string) => { markHistoryIntent(); setFromUnit(value); updateUrl({ from: value }, true); };
-  const setTo = (value: string) => { markHistoryIntent(); setToUnit(value); updateUrl({ to: value }, true); };
+  const setValue = (value: string) => {
+    markHistoryIntent();
+    setBoardDrafts({});
+    setBoardError("");
+    setFromValue(value);
+    updateUrl({ value }, true);
+  };
+  const setFrom = (value: string) => {
+    markHistoryIntent();
+    setBoardDrafts({});
+    setBoardError("");
+    setFromUnit(value);
+    updateUrl({ from: value }, true);
+  };
+  const setTo = (value: string) => {
+    markHistoryIntent();
+    setToUnit(value);
+    updateUrl({ to: value }, true);
+  };
+  const clearBoardDrafts = () => {
+    setBoardDrafts({});
+    setBoardError("");
+  };
+  const handleEditUnit = (unitId: string, raw: string) => {
+    setBoardDrafts((current) => ({ ...current, [unitId]: raw }));
+    if (raw.trim() === "") {
+      setBoardError("Enter a value to convert.");
+      setFromValue("");
+      setFromUnit(unitId);
+      markHistoryIntent();
+      updateUrl({ value: "", from: unitId }, true);
+      return;
+    }
+    const parsed = parseLocaleQuantity(raw, locale);
+    if (parsed === undefined) {
+      setBoardError("Enter a valid number for this unit.");
+      return;
+    }
+    setBoardError("");
+    setFromValue(raw);
+    setFromUnit(unitId);
+    markHistoryIntent();
+    updateUrl({ value: raw, from: unitId }, true);
+  };
+  const handleEditBlur = (unitId: string) => {
+    const raw = boardDrafts[unitId];
+    if (raw == null) return;
+    const parsed = parseLocaleQuantity(raw, locale);
+    if (parsed === undefined) {
+      const fallback = comparisonResults.find(({ unit }) => unit.value === unitId)?.value;
+      setBoardDrafts((current) => ({
+        ...current,
+        [unitId]: fallback === undefined ? "" : formatComparisonValue(fallback, locale, precision),
+      }));
+      setBoardError("");
+      return;
+    }
+    setBoardDrafts((current) => ({
+      ...current,
+      [unitId]: formatComparisonValue(parsed, locale, precision),
+    }));
+    setBoardError("");
+  };
   const resetToDefaults = () => {
     consumeHistoryIntent();
+    clearBoardDrafts();
     setFromValue(defaultInput); setFromUnit(defaults.from); setToUnit(defaults.to);
     updateUrl({ value: defaultInput, from: defaults.from, to: defaults.to, precision: String(precision), locale }, false);
     setStatus("Category conversion reset.");
@@ -545,11 +626,11 @@ const ConversionSection: React.FC<ConversionSectionProps> = ({
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-end">
             <label className="text-xs font-semibold text-slate-600">
               <span className="mb-1 block">Precision</span>
-              <select aria-label="Decimal precision" value={precision} onChange={(event) => { const next = Number(event.target.value); setPrecision(next); updateUrl({ precision: String(next) }); }} className="min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 outline-none hover:border-indigo-300 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600 sm:w-auto">{Array.from({ length: 13 }, (_, index) => <option key={index} value={index}>{index} decimals</option>)}</select>
+              <select aria-label="Decimal precision" value={precision} onChange={(event) => { const next = Number(event.target.value); clearBoardDrafts(); setPrecision(next); updateUrl({ precision: String(next) }); }} className="min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 outline-none hover:border-indigo-300 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600 sm:w-auto">{Array.from({ length: 13 }, (_, index) => <option key={index} value={index}>{index} decimals</option>)}</select>
             </label>
             <label className="text-xs font-semibold text-slate-600">
               <span className="mb-1 block">Locale</span>
-              <select aria-label="Number locale" value={locale} onChange={(event) => { setLocale(event.target.value); updateUrl({ locale: event.target.value }); }} className="min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 outline-none hover:border-indigo-300 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600 sm:w-auto">{LOCALES.map((item) => <option key={item} value={item}>{item}</option>)}</select>
+              <select aria-label="Number locale" value={locale} onChange={(event) => { clearBoardDrafts(); setLocale(event.target.value); updateUrl({ locale: event.target.value }); }} className="min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 outline-none hover:border-indigo-300 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600 sm:w-auto">{LOCALES.map((item) => <option key={item} value={item}>{item}</option>)}</select>
             </label>
             <Button type="button" variant="outline" className="min-h-12 border-slate-200 bg-slate-50 px-3 text-slate-700 hover:bg-white" onClick={resetToDefaults}>
               <RotateCcw aria-hidden="true" className="mr-2 h-4 w-4" /> Reset
@@ -650,6 +731,22 @@ const ConversionSection: React.FC<ConversionSectionProps> = ({
         precision={precision}
         locale={locale}
         onSelectTarget={setTo}
+        editValues={boardDrafts}
+        onEditUnit={handleEditUnit}
+        onEditBlur={handleEditBlur}
+        onUnitInfo={openUnitInfo}
+      />
+      {boardError && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{boardError}</p>}
+      <UnitNoteDialog
+        open={Boolean(infoUnitId)}
+        note={infoNote}
+        loading={infoLoading}
+        returnFocusTo={infoTrigger}
+        onClose={() => {
+          setInfoUnitId("");
+          setInfoNote(null);
+          setInfoLoading(false);
+        }}
       />
     </div>
   );

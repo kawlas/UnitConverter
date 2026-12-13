@@ -86,13 +86,32 @@ test("ambiguous or incompatible units get local, actionable feedback", async ({ 
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const search = page.getByRole("combobox", { name: searchName });
 
-  await search.fill("1 KB to B");
-  await expect(page.getByRole("status").filter({ hasText: /capitalization.*5 ft to cm/i })).toContainText(/capitalization.*5 ft to cm/i);
-  await search.press("Enter");
-  await expect(page).toHaveURL(/\/$/);
-
   await search.fill("5 m to kg");
   await expect(page.getByRole("status").filter({ hasText: /same category/i })).toContainText(/same category/i);
+});
+
+test("out-of-range freeform input shows an error instead of blanking the app", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const search = page.getByRole("combobox", { name: searchName });
+  await search.fill("1e120 meters");
+  await expect(page.getByRole("status")).toContainText(/shareable input range/i);
+  await expect(page.locator("body")).not.toBeEmpty();
+});
+
+test("ambiguous abbreviations show both results and let the user choose", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const search = page.getByRole("combobox", { name: searchName });
+  await search.fill("1 KB to B");
+
+  const ambiguity = page.getByRole("group", { name: "Ambiguous conversion" });
+  await expect(ambiguity).toBeVisible();
+  await expect(ambiguity.getByRole("button")).toHaveCount(2);
+  await expect(ambiguity).toContainText("125 B");
+  await expect(ambiguity).toContainText("1,000 B");
+
+  await ambiguity.getByRole("button", { name: /1,000 B/ }).click();
+  await expect(page).toHaveURL(/\/digital\?from=kilobytes&to=bytes&value=1$/);
+  await expect(page.locator("#digital-result")).toHaveValue("1,000");
 });
 
 test("smart query results remain accessible at 320px", async ({ page }) => {
@@ -132,6 +151,24 @@ test("human compound height input is interpreted without manual arithmetic", asy
 
   await expect(page).toHaveURL(/\/length\?from=inches&to=centimeters&value=71$/);
   await expect(page.locator("#length-result")).toHaveValue("180.34");
+});
+
+test("search accepts chat-style how-many and implied-target questions", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const search = page.getByRole("combobox", { name: searchName });
+
+  await search.fill("how many feet in 3 meters");
+  await expect(page.getByRole("option", { name: /Instant answer.*3 m to ft.*9\.84/i })).toBeVisible();
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/length\?from=meters&to=feet&value=3$/);
+  await expect(page.locator("#length-result")).toHaveValue("9.84");
+
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await search.fill("10 km miles");
+  await expect(page.getByRole("option", { name: /Instant answer.*10 km to mi.*6\.21/i })).toBeVisible();
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/length\?from=kilometers&to=miles&value=10$/);
+  await expect(page.locator("#length-result")).toHaveValue("6.21");
 });
 
 test("example questions expose common weight, area, and fuel intents", async ({ page }) => {

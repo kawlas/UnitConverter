@@ -67,7 +67,6 @@ describe("deterministic smart conversion queries", () => {
   it("preserves case-sensitive digital symbols and rejects ambiguous casing", () => {
     expect(parseSmartConversionQuery("1 KB to B")).toMatchObject({
       status: "ambiguous",
-      message: expect.stringMatching(/capitalization/i),
     });
   });
 
@@ -94,9 +93,145 @@ describe("deterministic smart conversion queries", () => {
     });
   });
 
+  it("understands chat-style queries with one value and an implied target", () => {
+    expect(parseSmartConversionQuery("10 km miles")).toMatchObject({
+      status: "success",
+      categoryId: "length",
+      from: "kilometers",
+      to: "miles",
+      value: 10,
+    });
+    expect(parseSmartConversionQuery("5 pounds")).toMatchObject({
+      status: "success",
+      categoryId: "weight",
+      from: "pounds",
+      to: "kilograms",
+      value: 5,
+    });
+    expect(parseSmartConversionQuery("3 meters")).toMatchObject({
+      status: "success",
+      categoryId: "length",
+      from: "meters",
+      to: "feet",
+      value: 3,
+    });
+  });
+
+  it("understands how-many questions and arithmetic expressions", () => {
+    expect(parseSmartConversionQuery("how many feet in 3 meters")).toMatchObject({
+      status: "success",
+      categoryId: "length",
+      from: "meters",
+      to: "feet",
+      value: 3,
+    });
+    expect(parseSmartConversionQuery("48 inches to cm")).toMatchObject({
+      status: "success",
+      categoryId: "length",
+      from: "inches",
+      to: "centimeters",
+      value: 48,
+    });
+    expect(parseSmartConversionQuery("1/2 inches to cm")).toMatchObject({
+      status: "success",
+      categoryId: "length",
+      from: "inches",
+      to: "centimeters",
+      value: 0.5,
+    });
+  });
+
+  it("rejects out-of-range freeform values without a blank page", () => {
+    expect(parseSmartConversionQuery("1e120 meters")).toMatchObject({
+      status: "invalid",
+      message: expect.stringMatching(/shareable input range/i),
+    });
+    expect(parseSmartConversionQuery("1e200 meters")).toMatchObject({
+      status: "invalid",
+      message: expect.stringMatching(/shareable input range/i),
+    });
+  });
+
+  it("resolves case-sensitive symbols in freeform input", () => {
+    expect(parseSmartConversionQuery("1 B")).toMatchObject({
+      status: "success",
+      from: "bytes",
+      to: "bits",
+      result: 8,
+    });
+    expect(parseSmartConversionQuery("1 b")).toMatchObject({
+      status: "success",
+      from: "bits",
+      to: "bytes",
+      result: 0.125,
+    });
+    expect(parseSmartConversionQuery("1 kB")).toMatchObject({
+      status: "success",
+      from: "kilobytes",
+      to: "bits",
+      result: 8000,
+    });
+    expect(parseSmartConversionQuery("1 kb")).toMatchObject({
+      status: "success",
+      from: "kilobits",
+      to: "bits",
+      result: 1000,
+    });
+    expect(parseSmartConversionQuery("1 J")).toMatchObject({ status: "success", from: "joules" });
+    expect(parseSmartConversionQuery("1 MB")).toMatchObject({ status: "success", from: "megabytes" });
+  });
+
+  it("keeps English calorie distinct from the Polish inch alias", () => {
+    expect(parseSmartConversionQuery("1 cal")).toMatchObject({
+      status: "success",
+      from: "calories",
+      to: "joules",
+      result: 4.184,
+    });
+    expect(parseSmartConversionQuery("1 Cal")).toMatchObject({
+      status: "success",
+      from: "kilocalories",
+      to: "joules",
+      result: 4184,
+    });
+    expect(parseSmartConversionQuery("1 kcal")).toMatchObject({
+      status: "success",
+      from: "kilocalories",
+      to: "joules",
+      result: 4184,
+    });
+  });
+
+  it("understands how-many with are/is and with in", () => {
+    expect(parseSmartConversionQuery("how many feet are in 3 meters")).toMatchObject({
+      status: "success",
+      from: "meters",
+      to: "feet",
+      value: 3,
+    });
+    expect(parseSmartConversionQuery("how many feet is 3 meters")).toMatchObject({
+      status: "success",
+      from: "meters",
+      to: "feet",
+      value: 3,
+    });
+  });
+
   it("does not treat ordinary category searches as conversion queries", () => {
     expect(parseSmartConversionQuery("length")).toEqual({ status: "no-match" });
-    expect(parseSmartConversionQuery("5 meters")).toEqual({ status: "no-match" });
+    expect(parseSmartConversionQuery("5")).toEqual({ status: "no-match" });
+  });
+
+  it("returns labeled alternatives for ambiguous abbreviations", () => {
+    const parsed = parseSmartConversionQuery("1 KB to B");
+    expect(parsed.status).toBe("ambiguous");
+    if (parsed.status !== "ambiguous") return;
+    expect(parsed.alternatives).toHaveLength(2);
+    expect(parsed.alternatives?.map((alternative) => `${alternative.from}->${alternative.to}`)).toEqual([
+      "kilobits->bytes",
+      "kilobytes->bytes",
+    ]);
+    expect(parsed.alternatives?.map((alternative) => alternative.result)).toEqual([125, 1000]);
   });
 
   it("builds a canonical, shareable converter URL", () => {

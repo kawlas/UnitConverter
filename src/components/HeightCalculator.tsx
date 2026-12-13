@@ -158,7 +158,7 @@ export default function HeightCalculator() {
   const error = calculation.status === "error" ? calculation.message : "";
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch">
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
           {direction === "cm-to-feet-inches" ? (

@@ -13,7 +13,6 @@ import ConversionSection from "@/components/ConversionSection";
 import BMICalculator from "@/components/BMICalculator";
 import CookingCalculator from "@/components/CookingCalculator";
 import HeightCalculator from "@/components/HeightCalculator";
-import AdCard from "@/components/AdCard";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import AdSlot from "@/components/AdSlot";
@@ -97,6 +96,22 @@ export default function ConverterPage() {
   const examples = pair
     ? pair.examples.map((input) => ({ input, from: pair.fromUnit, to: pair.toUnit }))
     : category.examples;
+  const firstExample = category.converter === "calculator" ? undefined : category.examples[0];
+  const firstFromUnit = firstExample ? getUnit(category, firstExample.from) : undefined;
+  const firstToUnit = firstExample ? getUnit(category, firstExample.to) : undefined;
+  const calculatorAnswers: Record<string, string> = {
+    bmi: "Calculate BMI from height and weight.",
+    "grams-to-cups": "Convert grams to US cups by ingredient.",
+    height: "Convert centimeters to feet and inches.",
+  };
+  const exampleAnswer = category.converter === "calculator"
+    ? calculatorAnswers[category.id] ?? `Convert between ${category.title.toLowerCase()} units instantly.`
+    : firstFromUnit && firstToUnit && firstExample
+      ? `1 ${firstFromUnit.symbol} = ${convertExact(1, firstExample.from, firstExample.to, category.id).toLocaleString("en-US", { maximumSignificantDigits: 12 })} ${firstToUnit.symbol}.`
+      : `Convert between ${category.title.toLowerCase()} units instantly.`;
+  const answerFirst = pair && fromUnit && toUnit
+    ? `1 ${fromUnit.symbol} = ${convertExact(1, pair.fromUnit, pair.toUnit, pair.categoryId).toLocaleString("en-US", { maximumSignificantDigits: 12 })} ${toUnit.symbol}.`
+    : exampleAnswer;
   const activeFormula = pair?.formula ?? category.formula;
   const activeFaq = pair && fromUnit && toUnit
     ? [
@@ -204,6 +219,16 @@ export default function ConverterPage() {
               </h1>
             </header>
 
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="max-w-3xl text-sm font-semibold leading-4 text-slate-950 sm:text-base sm:leading-6" data-testid="answer-first">
+                {answerFirst}
+                <span className="sr-only"> {heroDescription}</span>
+              </p>
+              <span className="hidden shrink-0 items-center rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 sm:inline-flex">
+                {pair ? "Curated reference" : "Sourced factors"}
+              </span>
+            </div>
+
             {category.id === "bmi" || category.id === "grams-to-cups" || category.id === "height" ? (
               <section
                 className="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_18px_50px_rgba(11,16,32,0.08)] sm:p-6"
@@ -233,13 +258,6 @@ export default function ConverterPage() {
                 initialToUnit={pair?.toUnit}
               />
             )}
-
-            <div className="mt-3 flex flex-col gap-2 border-b border-slate-200 pb-4 sm:mt-4 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
-              <p className="max-w-3xl text-sm leading-6 text-slate-600">{heroDescription}</p>
-              <span className="inline-flex w-fit shrink-0 items-center rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800">
-                {pair ? "Curated reference" : "Sourced factors"}
-              </span>
-            </div>
 
             <AdSlot placement="converter-after-answer" />
 
@@ -356,7 +374,7 @@ export default function ConverterPage() {
 
             {relatedPairs.length > 0 && (
               <section
-                className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_18px_rgba(15,23,42,0.04)] sm:mt-10 sm:p-6"
+                className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_18px_rgba(15,23,42,0.04)] sm:mt-8 sm:p-6"
                 aria-labelledby="related-pairs-heading"
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -390,7 +408,7 @@ export default function ConverterPage() {
             )}
 
             <section
-              className="mt-10 border-t border-slate-200 pt-8 sm:mt-14 sm:pt-10"
+              className="mt-8 border-t border-slate-200 pt-6 sm:mt-10 sm:pt-8"
               aria-labelledby="faq-heading"
             >
               <h2
@@ -416,9 +434,6 @@ export default function ConverterPage() {
               </div>
             </section>
             <MethodologySection categoryId={category.id} sources={methodology} />
-            <div className="mt-8 sm:mt-10">
-              <AdCard />
-            </div>
           </div>
         </main>
 

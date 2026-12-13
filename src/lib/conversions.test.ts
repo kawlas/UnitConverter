@@ -95,9 +95,15 @@ describe("central unit catalog conversions", () => {
       "kilometers",
       "miles",
       "nautical_miles",
+      "astronomical_units",
+      "light_years",
+      "parsecs",
     ]);
     expect(results.find(({ unit }) => unit.value === "meters")?.value).toBe(1);
     expect(results.find(({ unit }) => unit.value === "feet")?.value).toBeCloseTo(3.280839895);
+    expect(results.find(({ unit }) => unit.value === "astronomical_units")?.value).toBeCloseTo(6.684587122268447e-21);
+    expect(results.find(({ unit }) => unit.value === "light_years")?.value).toBeCloseTo(1.0570265858369e-16);
+    expect(results.find(({ unit }) => unit.value === "parsecs")?.value).toBeCloseTo(3.2407792894444e-17);
   });
 
   it("uses custom converters and preserves their input-domain validation", () => {
