@@ -40,6 +40,55 @@ describe("edge cases: smart query parser", () => {
     expect(p.alternatives?.map((a) => a.result)).toEqual([1000, 8000]);
   });
 
+  it("P0 everyday ambiguity exposes US/UK, US/metric and mass/volume readings", () => {
+    const gallon = parseSmartConversionQuery("1 gallon");
+    if (gallon.status !== "ambiguous") throw new Error("expected gallon ambiguity");
+    expect(gallon.alternatives?.map((a) => `${a.from}->${a.to}`)).toEqual([
+      "gallons->liters",
+      "imperial_gallons->liters",
+    ]);
+    expect(gallon.alternatives?.map((a) => a.result)).toEqual([3.785411784, 4.54609]);
+
+    const cup = parseSmartConversionQuery("1 cup");
+    if (cup.status !== "ambiguous") throw new Error("expected cup ambiguity");
+    expect(cup.alternatives?.map((a) => `${a.from}->${a.to}`)).toEqual([
+      "us_cups->liters",
+      "metric_cups->liters",
+    ]);
+    expect(cup.alternatives?.map((a) => a.result)).toEqual([0.2365882365, 0.25]);
+
+    const ounce = parseSmartConversionQuery("1 oz");
+    if (ounce.status !== "ambiguous") throw new Error("expected ounce ambiguity");
+    expect(ounce.alternatives?.map((a) => a.from).sort()).toEqual(["ounces", "us_fluid_ounces"]);
+
+    expect(parseSmartConversionQuery("1 oz to ml")).toMatchObject({
+      status: "success",
+      from: "us_fluid_ounces",
+    });
+    expect(parseSmartConversionQuery("1 fl oz to ml")).toMatchObject({
+      status: "success",
+      from: "us_fluid_ounces",
+    });
+    expect(parseSmartConversionQuery("1 oz to g")).toMatchObject({ status: "success", from: "ounces" });
+
+    expect(parseSmartConversionQuery("1 US gallon to liters")).toMatchObject({
+      status: "success",
+      from: "gallons",
+    });
+    expect(parseSmartConversionQuery("1 imperial gallon to liters")).toMatchObject({
+      status: "success",
+      from: "imperial_gallons",
+    });
+    expect(parseSmartConversionQuery("1 US cup to ml")).toMatchObject({
+      status: "success",
+      from: "us_cups",
+    });
+    expect(parseSmartConversionQuery("1 metric cup to ml")).toMatchObject({
+      status: "success",
+      from: "metric_cups",
+    });
+  });
+
   it("scientific notation outside the shareable range is rejected", () => {
     expect(parseSmartConversionQuery("1e120 meters to cm").status).toBe("invalid");
     expect(parseSmartConversionQuery("1e200 meters to cm").status).toBe("invalid");

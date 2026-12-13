@@ -223,6 +223,7 @@ const definitions: CategoryDefinition[] = [
       linear("imperial_gallons", "Imperial Gallons (UK)", "imp gal", IMPERIAL_GALLON_LITERS, ["imperial gallon", "imperial gallons", "uk gallon", "uk gallons"]),
       linear("milliliters", "Milliliters", "mL", 0.001, ["ml"]),
       linear("us_cups", "US Cups", "cup", US_LIQUID_GALLON_LITERS / 16, ["cup", "cups", "us cup", "us cups"]),
+      linear("metric_cups", "Metric Cups", "metric cup", 0.25, ["metric cup", "metric cups"]),
       linear("us_fluid_ounces", "US Fluid Ounces", "fl oz", US_LIQUID_GALLON_LITERS / 128, ["fluid ounce", "fluid ounces", "us fluid ounce", "us fluid ounces", "floz"]),
       linear("imperial_fluid_ounces", "Imperial Fluid Ounces (UK)", "imp fl oz", IMPERIAL_GALLON_LITERS / 160, ["imperial fluid ounce", "imperial fluid ounces", "uk fluid ounce", "uk fluid ounces"]),
       linear("us_tablespoons", "US Tablespoons", "tbsp", US_LIQUID_GALLON_LITERS / 256, ["tablespoon", "tablespoons", "us tablespoon", "us tablespoons"]),
@@ -232,9 +233,10 @@ const definitions: CategoryDefinition[] = [
       linear("cubic_meters", "Cubic Meters", "m³", 1000, ["m3"]),
       linear("cubic_feet", "Cubic Feet", "ft³", 28.316846592, ["ft3", "cubic foot", "cubic feet"]),
     ],
-    ...metadata("Convert volume across metric units and explicitly labelled US liquid cups, fluid ounces, tablespoons, teaspoons, pints, quarts and gallons.", "value in target = value × source factor / target factor", [{ input: 1, from: "gallons", to: "liters" }, { input: 1.5, from: "us_cups", to: "milliliters" }], [
-      { question: "Which cup, pint and quart variants are used?", answer: "The labels identify US customary liquid measures. Imperial and US dry pints or quarts are different units and are not silently substituted." },
-      { question: "Can I enter cooking fractions?", answer: "Yes. Enter values such as 1/2, 1 1/2 or ½ and choose an explicitly labelled US cooking measure." },
+    ...metadata("Convert volume across metric units and explicitly labelled US liquid cups, metric cups, fluid ounces, tablespoons, teaspoons, pints, quarts and gallons.", "value in target = value × source factor / target factor", [{ input: 1, from: "gallons", to: "liters" }, { input: 1.5, from: "us_cups", to: "milliliters" }], [
+      { question: "Which cup, pint and quart variants are used?", answer: "A US cup is 236.588 mL and a metric cup is 250 mL. Plain “cup” is ambiguous, so the app shows both. Imperial and US dry pints or quarts are different units and are not silently substituted." },
+      { question: "Which gallon is used?", answer: "A US gallon is 3.785 liters and an imperial gallon is 4.546 liters. Plain “gallon” is ambiguous, so the app shows both; “US gallon” and “imperial gallon” select one." },
+      { question: "Can I enter cooking fractions?", answer: "Yes. Enter values such as 1/2, 1 1/2 or ½ and choose an explicitly labelled US or metric cooking measure." },
     ]),
   },
   {

@@ -28,6 +28,9 @@ const formatSmartResult = (value: number): string => {
   return new Intl.NumberFormat("en-US", { maximumSignificantDigits: 12 }).format(value);
 };
 
+const formatAlternativeResult = (value: number): string =>
+  new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6 }).format(value);
+
 const getNextSearchResultIndex = (currentIndex: number, direction: 1 | -1, resultCount: number): number => {
   if (resultCount === 0) return -1;
   if (currentIndex < 0) return direction === 1 ? 0 : resultCount - 1;
@@ -277,11 +280,14 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, placeholder = "Search c
                     onClick={() => chooseSmartAlternative(alternative)}
                     className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-amber-300 bg-white px-3 py-2 text-left text-sm transition-colors hover:border-amber-400 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
                   >
-                    <span className="min-w-0 font-medium text-slate-800">
-                      {alternative.inputDisplay ?? `${alternative.value} ${alternative.fromSymbol}`}
+                    <span className="min-w-0">
+                      <span className="font-medium text-slate-800">
+                        {alternative.inputDisplay ?? `${alternative.value} ${alternative.fromSymbol}`}
+                      </span>
+                      <span className="ml-2 text-xs text-slate-500">{alternative.fromLabel}</span>
                     </span>
                     <span className="shrink-0 font-bold text-slate-950">
-                      {formatSmartResult(alternative.result)} {alternative.toSymbol}
+                      {formatAlternativeResult(alternative.result)} {alternative.toSymbol}
                     </span>
                   </button>
                 ))}

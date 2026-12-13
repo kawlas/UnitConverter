@@ -34,6 +34,7 @@ const notes: Record<string, Record<string, UnitNote>> = {
     gallons: { label: "US Gallons", symbol: "gal", meaning: "231 cubic inches, or about 3.785 liters. A US liquid gallon.", example: "A standard milk jug is often about 1 US gal." },
     imperial_gallons: { label: "Imperial Gallons (UK)", symbol: "imp gal", meaning: "About 4.546 liters. A UK imperial gallon, larger than the US gallon.", example: "One imperial gallon is about 1.2 US gallons." },
     us_cups: { label: "US Cups", symbol: "cup", meaning: "One US liquid cup, or 236.588 mL. Used in US recipes.", example: "A US cup is about half a US pint." },
+    metric_cups: { label: "Metric Cups", symbol: "cup", meaning: "One metric cup, or 250 mL. Used in metric recipes.", example: "A metric cup is slightly more than a US cup." },
     us_fluid_ounces: { label: "US Fluid Ounces", symbol: "fl oz", meaning: "One US fluid ounce, or about 29.574 mL. A volume, not a weight ounce.", example: "A standard shot is often 1.5 fl oz." },
     imperial_fluid_ounces: { label: "Imperial Fluid Ounces", symbol: "imp fl oz", meaning: "One imperial fluid ounce, or about 28.413 mL. Used in the UK for liquid measures.", example: "An imperial pint is 20 imp fl oz." },
     us_tablespoons: { label: "US Tablespoons", symbol: "tbsp", meaning: "One US tablespoon, or about 14.79 mL. Three teaspoons.", example: "A tablespoon of butter is about 14 g." },
