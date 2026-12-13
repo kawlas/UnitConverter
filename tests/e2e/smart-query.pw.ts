@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const searchName = "Search categories, units, or type a conversion";
+const localOrigin = new URL(process.env.BASE_URL ?? "http://127.0.0.1:4173").origin;
 
 test("search exposes one explicit clear control", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -24,7 +25,7 @@ test("a typed conversion previews the answer and opens shareable calculator stat
   const externalRequests: string[] = [];
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.origin !== "http://127.0.0.1:4173") externalRequests.push(request.url());
+    if (url.origin !== localOrigin) externalRequests.push(request.url());
   });
 
   await page.goto("/", { waitUntil: "networkidle" });

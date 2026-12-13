@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+const localOrigin = new URL(process.env.BASE_URL ?? "http://127.0.0.1:4173").origin;
+
 test("ships an installable web app manifest and versioned service worker", async ({ request }) => {
   const manifestResponse = await request.get("/manifest.webmanifest");
   expect(manifestResponse.ok()).toBe(true);
@@ -55,7 +57,7 @@ test("a previously visited converter remains usable offline", async ({ context, 
     }
     return urls;
   });
-  expect(cachedUrls).toContain("http://127.0.0.1:4173/weight");
+  expect(cachedUrls).toContain(`${localOrigin}/weight`);
   expect(cachedUrls.some((url) => url.includes("value=10"))).toBe(false);
 
   await context.setOffline(true);

@@ -81,7 +81,7 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      # Own runner + own webServer (playwright.config.ts builds and serves
-      # dist on 127.0.0.1:4173): no shared preview server, no port collisions.
+      # Own runner + own webServer on an ephemeral port (playwright.config.ts
+      # builds and serves dist there): no shared preview server, no port collisions.
       - name: Run browser tests
         run: npm run test:e2e
