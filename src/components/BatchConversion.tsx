@@ -112,6 +112,7 @@ export default function BatchConversion({
               type="button"
               variant="outline"
               size="sm"
+              className="min-h-11"
               onClick={() => void copyAll()}
               disabled={validCount === 0}
             >

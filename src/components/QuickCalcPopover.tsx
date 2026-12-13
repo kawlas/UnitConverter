@@ -56,7 +56,7 @@ export default function QuickCalcPopover() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <Calculator aria-hidden="true" className="h-4 w-4" />
         Quick Calc
@@ -99,7 +99,7 @@ export default function QuickCalcPopover() {
           <button
             type="button"
             onClick={() => setExpression("")}
-            className="mt-1 text-xs font-medium text-slate-500 underline underline-offset-2 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            className="mt-1 inline-flex min-h-11 items-center text-xs font-medium text-slate-500 underline underline-offset-2 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-indigo-600"
           >
             Clear
           </button>
