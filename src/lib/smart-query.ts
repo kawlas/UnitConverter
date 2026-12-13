@@ -83,12 +83,24 @@ const unitCandidates: readonly UnitCandidate[] = categories
   .filter((category) => category.converter !== "calculator")
   .flatMap((category) => category.units.map((unit) => ({ category, unit })));
 
+const ambiguousUnitShortcuts = new Map<string, readonly string[]>([
+  ["oz", ["ounces", "us_fluid_ounces"]],
+  ["gal", ["gallons", "imperial_gallons"]],
+  ["gallon", ["gallons", "imperial_gallons"]],
+  ["cup", ["us_cups", "metric_cups"]],
+]);
+
 const resolveUnit = (rawUnit: string): readonly UnitCandidate[] => {
+  const folded = normalizeUnitText(rawUnit);
+  const shortcut = ambiguousUnitShortcuts.get(folded);
+  if (shortcut) {
+    return unitCandidates.filter(({ unit }) => shortcut.includes(unit.value));
+  }
+
   const exact = normalizeUnitText(rawUnit, true);
   const exactSymbols = unitCandidates.filter(({ unit }) => symbolNames(unit).includes(exact));
   if (exactSymbols.length > 0) return exactSymbols;
 
-  const folded = normalizeUnitText(rawUnit);
   return unitCandidates.filter(({ unit }) =>
     symbolNames(unit).some((symbol) => normalizeUnitText(symbol) === folded) || searchableNames(unit).includes(folded)
   );

@@ -131,6 +131,24 @@ test("single ambiguous abbreviation offers both interpretations", async ({ page 
   await expect(page.locator("#digital-result")).toHaveValue("8,000");
 });
 
+test("P0 everyday ambiguity offers labelled US/UK and US/metric choices", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const search = page.getByRole("combobox", { name: searchName });
+  await search.fill("1 gallon");
+
+  const ambiguity = page.getByRole("group", { name: "Ambiguous conversion" });
+  await expect(ambiguity).toBeVisible();
+  await expect(ambiguity.getByRole("button")).toHaveCount(2);
+  await expect(ambiguity).toContainText("US Gallons");
+  await expect(ambiguity).toContainText("Imperial Gallons (UK)");
+  await expect(ambiguity).toContainText("3.78541 L");
+  await expect(ambiguity).toContainText("4.54609 L");
+
+  await ambiguity.getByRole("button", { name: /4\.54609 L/ }).click();
+  await expect(page).toHaveURL(/\/volume\?from=imperial_gallons&to=liters&value=1$/);
+  await expect(page.locator("#volume-result")).toHaveValue("4.55");
+});
+
 test("smart query results remain accessible at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/", { waitUntil: "domcontentloaded" });
