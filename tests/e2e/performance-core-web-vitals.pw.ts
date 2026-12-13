@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const routes = ["/", "/length", "/data", "/temperature"] as const;
+const routes = ["/", "/length", "/digital", "/temperature"] as const;
 
 const viewports = [
   { name: "desktop", width: 1440, height: 900, lcpBudget: 2500, routes: routes },
