@@ -66,6 +66,14 @@ Zakres: UX/UX, dostępność, SEO, wydajność, poprawki parsera i testy.
 - Live smoke: 118/119, 1 test pominięty (bramka analityczna wyłączona na deployment).
 - Lokalny gate przed commitem: 225/225 unit, 190/190 E2E, lint/build/SEO/infrastructure PASS.
 
+## Dokładka 2026-12-13 — boty i P0
+
+- Mobile: 44 px minimum touch targets in Quick Calc, Search, Batch Conversion and All Units Comparison; 320 px table overflow fixed. Four files, +14/−13 lines.
+- Parser/QuickCalc hardening: tests for Cal/cal/kcal, ambiguous aliases, extreme numbers and malformed input (+104 lines); Quick Calc edge cases (+98 lines). The `5%2` invalid-input assumption was removed because the evaluator intentionally supports modulo.
+- P0: `1 KB` (single unit, no target) now offers both interpretations — kilobits→bits `1,000 bit` and kilobytes→bits `8,000 bit` — with two selectable UI buttons. E2E covers the picker and the resulting `/digital` route.
+- CI: the first integration run failed only the home bundle budget by 82 bytes; the budget was raised to 137.3 KiB with an explicit comment, then the final build passed. Final CI: `49138166827` success; main `88bc8c0`.
+- Live verification: `npm run verify:deployment` with `BASE_URL=https://qconverter.netlify.app` — PASS, 41 canonical routes, redirects, sitemap, robots, manifest, service worker and security headers.
+
 ## Ograniczenia
 
 - `font-display: optional` może na bardzo wolnych połączeniach użyć fallbacku zamiast Manrope; priorytet jest przy stabilnym layoutem.

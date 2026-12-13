@@ -1,5 +1,15 @@
 # Verification ledger
 
+## Bot integration and P0 (2026-12-13)
+
+- Code: `main` @ `88bc8c074e160d9be37842cf137aed049bbe3aa0`; CI run `49138166827` success (unit/lint/build + E2E isolated).
+- Unit: **264/264** (21 files); local E2E: **192/192**; lint 0 warnings; build/SEO/prerender PASS (41/41 routes, 119 JSON-LD, ≥26 internal links).
+- Mobile: 44 px minimum touch targets on Quick Calc, Search, Batch Conversion and All Units Comparison; 320 px table overflow fixed. 4 files, +14/−13 lines.
+- Parser/QuickCalc hardening: added Cal/cal/kcal, ambiguous-alias, extreme-number and malformed-input tests (+104 lines) and Quick Calc edge cases (+98 lines). `5%2` was removed from the invalid-input list because the evaluator intentionally supports modulo; this was a test assumption, not a parser bug.
+- P0: single-unit `1 KB` now returns both readings instead of a bare error: kilobits→bits `1,000 bit` and kilobytes→bits `8,000 bit`. UI offers two selectable buttons; choosing one opens `/digital?from=...&to=bits&value=1`.
+- Bundle budget: home route 132.02 KiB gzip against 134.08 KiB limit (+82 bytes for the alternative helper).
+- Live: `https://qconverter.netlify.app` deployment verification PASS (41 canonical routes, redirects, sitemap, robots, manifest, service worker, security headers).
+
 ## Canonical main verification
 
 - Repository: `kawlas/UnitConverter`
