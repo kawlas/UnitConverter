@@ -13,7 +13,7 @@ Zakres: UX/UX, dostępność, SEO, wydajność, poprawki parsera i testy.
 | SEO | Poprawiony tytuł i opis `/calculator` oraz `/speed/mph-to-kph`; dodany automatyczny audyt SEO do builda. | 41/41 tras, unikalne title 38–57, description 85–155, canonical/OG/Twitter kompletne, 119 bloków JSON-LD, linki wewnętrzne ≥26. |
 | Dostępność | Macierz a11y dla 7 tras i 3 viewportów: axe 0 serious/critical, brak overflow 320 px, focus-trap w oknie skrótu, powrót fokusu po Escape, klawiatura w searchu, scoped nagłówki tabel. Poprawiono ścieżkę testu `/data` (404) na `/digital`. | 46/46 testów; 21 skanów axe; brak naruszeń serious/critical. |
 | Parser | `1 Cal` dziś oznacza kilokalorie (4184 J), a `1 cal` małe kalorie (4.184 J). Dodano obsługę przypadków granicznych i testów. | 225/225 testów jednostkowych. |
-| Wydajność/budżet | Quick Calc jest osobnym lazy chunkiem; budżet bundle obejmuje go i nie zalicza go do wspólnych chunków. | Build PASS; home 131.79/133.79 KiB, converter 131.42/133.79 KiB, shared 30.12/30.27 KiB. |
+| Wydajność/budżet | Quick Calc jest osobnym lazy chunkiem; budżet bundle obejmuje go i nie zalicza go do wspólnych chunków. | Build PASS; home 131.79/133.79 KiB, converter 131.42/133.79 KiB, shared 30.12 KiB lokalnie / 30.33 KiB w CI (limit 32 KiB). |
 | Testy | Dodano macierz a11y, test Quick Calc, test Core Web Vitals z 320 px, test locale kalkulatora, scroll-to-top i pokrycie notatek. | 190/190 E2E; 225/225 unit; lint 0 warningów. |
 
 ## Wszystkie zmiany w tej wersji (stan gałęzi)

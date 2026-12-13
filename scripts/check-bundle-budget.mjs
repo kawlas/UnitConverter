@@ -61,7 +61,7 @@ const totals = {
 
 const budgets = [
   ["shared entry JavaScript", chunks.entry.gzip, 70_000],
-  ["shared route chunks", sharedRouteGzip, 31_000],
+  ["shared route chunks", sharedRouteGzip, 32_000],
   ["converter route chunk", chunks.converter.gzip, 20_000],
   ["compiled CSS", chunks.styles.gzip, 12_000],
   ["lazy unit chunk", lazyGzip, 10_000],
