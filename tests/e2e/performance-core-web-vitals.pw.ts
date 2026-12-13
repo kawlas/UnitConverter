@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-const routes = ["/", "/length", "/data", "/temperature"] as const;
+// /data is not a route; the Digital Data category is /digital.
+const routes = ["/", "/length", "/digital", "/temperature"] as const;
 
 const viewports = [
   { name: "desktop", width: 1440, height: 900, lcpBudget: 2500, routes: routes },

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, Page, test } from "@playwright/test";
 
+// /data is not a page (it 404s); the Digital Data category is /digital.
 const routes = [
   "/",
   "/length",
