@@ -58,7 +58,13 @@ Zakres: UX/UX, dostępność, SEO, wydajność, poprawki parsera i testy.
 
 ## Wdrożenie
 
-Status: kod gotowy i zweryfikowany; wdrożenie na Netlify i commit/merge do `main` wykonać po finalnym gate. Po wdrożeniu dopisać tu: commit/SHA, URL, czas i wynik sprawdzenia live.
+- Kod: `main` @ `e2457d5` (poprawka budżetu po `6e6cf66`).
+- CI: `49107301850` — success (unit/lint/build + E2E).
+- Netlify: `https://qconverter.netlify.app` — wdrożone i sprawdzone.
+- `npm run verify:deployment` na live: PASS, 41 canonical routes, nagłówki/redirect/sitemap/Service Worker OK.
+- Live performance: 9/9 (w tym 320 px i CLS < 0.1).
+- Live smoke: 118/119, 1 test pominięty (bramka analityczna wyłączona na deployment).
+- Lokalny gate przed commitem: 225/225 unit, 190/190 E2E, lint/build/SEO/infrastructure PASS.
 
 ## Ograniczenia
 
