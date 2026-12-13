@@ -30,6 +30,16 @@ describe("edge cases: smart query parser", () => {
     expect(parseSmartConversionQuery("1 kb to bit")).toMatchObject({ status: "success", from: "kilobits" });
   });
 
+  it("single ambiguous abbreviation offers both interpretations", () => {
+    const p = parseSmartConversionQuery("1 KB");
+    if (p.status !== "ambiguous") throw new Error("expected ambiguous");
+    expect(p.alternatives?.map((a) => `${a.from}->${a.to}`)).toEqual([
+      "kilobits->bits",
+      "kilobytes->bits",
+    ]);
+    expect(p.alternatives?.map((a) => a.result)).toEqual([1000, 8000]);
+  });
+
   it("scientific notation outside the shareable range is rejected", () => {
     expect(parseSmartConversionQuery("1e120 meters to cm").status).toBe("invalid");
     expect(parseSmartConversionQuery("1e200 meters to cm").status).toBe("invalid");

@@ -253,6 +253,40 @@ const buildSmartSuccess = (
   }
 };
 
+const buildSingleUnitAlternatives = (
+  candidates: readonly UnitCandidate[],
+  value: number,
+): SmartConversionSuccess[] => {
+  const categoryIds = [...new Set(candidates.map((candidate) => candidate.category.id))];
+  for (const categoryId of categoryIds) {
+    const inCategory = candidates.filter((candidate) => candidate.category.id === categoryId);
+    if (inCategory.length < 2) continue;
+    const category = inCategory[0].category;
+    const sourceValues = new Set(inCategory.map((candidate) => candidate.unit.value));
+    const orderedTargets = [
+      defaultTargetUnit(category, inCategory[0].unit.value),
+      ...category.units.filter((unit) => !sourceValues.has(unit.value)),
+    ];
+    for (const targetUnit of orderedTargets) {
+      if (!targetUnit) continue;
+      const target: UnitCandidate = { category, unit: targetUnit };
+      const alternatives = inCategory.flatMap((candidate) => {
+        const result = buildSmartSuccess(value, candidate, target);
+        return result.status === "success" ? [result] : [];
+      });
+      if (alternatives.length > 1 && new Set(alternatives.map((alternative) => alternative.result)).size === alternatives.length) {
+        return alternatives;
+      }
+    }
+  }
+  return candidates.flatMap((candidate) => {
+    const target = defaultTargetUnit(candidate.category, candidate.unit.value);
+    if (!target) return [];
+    const result = buildSmartSuccess(value, candidate, { category: candidate.category, unit: target });
+    return result.status === "success" ? [result] : [];
+  });
+};
+
 const parseFreeformQuery = (query: string): SmartConversionQuery | undefined => {
   const text = query.trim().replace(/\?+$/, "").trim();
   if (!text) return undefined;
@@ -298,14 +332,19 @@ const parseFreeformQuery = (query: string): SmartConversionQuery | undefined => 
   }
 
   if (meaningful.length === 1) {
+    if (first.candidates.length > 1) {
+      const alternatives = buildSingleUnitAlternatives(first.candidates, value.value);
+      if (alternatives.length > 1) {
+        return {
+          status: "ambiguous",
+          message: "This unit has more than one valid interpretation. Choose the one you mean.",
+          alternatives,
+        };
+      }
+      if (alternatives.length === 1) return alternatives[0];
+    }
     const candidate = first.candidates[0];
     if (!candidate) return { status: "invalid", message: "We couldn't match the unit." };
-    if (first.candidates.length > 1) {
-      return {
-        status: "ambiguous",
-        message: "That unit abbreviation is ambiguous. Check its capitalization or use the full unit name.",
-      };
-    }
     const to = defaultTargetUnit(candidate.category, candidate.unit.value);
     if (!to) return { status: "invalid", message: "No default target unit is available for this category." };
     return buildSmartSuccess(value.value, candidate, { category: candidate.category, unit: to });

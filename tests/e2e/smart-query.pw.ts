@@ -115,6 +115,22 @@ test("ambiguous abbreviations show both results and let the user choose", async 
   await expect(page.locator("#digital-result")).toHaveValue("1,000");
 });
 
+test("single ambiguous abbreviation offers both interpretations", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const search = page.getByRole("combobox", { name: searchName });
+  await search.fill("1 KB");
+
+  const ambiguity = page.getByRole("group", { name: "Ambiguous conversion" });
+  await expect(ambiguity).toBeVisible();
+  await expect(ambiguity.getByRole("button")).toHaveCount(2);
+  await expect(ambiguity).toContainText("1,000 bit");
+  await expect(ambiguity).toContainText("8,000 bit");
+
+  await ambiguity.getByRole("button", { name: /8,000 bit/ }).click();
+  await expect(page).toHaveURL(/\/digital\?from=kilobytes&to=bits&value=1$/);
+  await expect(page.locator("#digital-result")).toHaveValue("8,000");
+});
+
 test("smart query results remain accessible at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/", { waitUntil: "domcontentloaded" });
